@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Helmet-lukuhaaste 2027</title>
+
+  <!-- Apple PWA -metatagit iPhonen aloitusnäyttöä varten -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Helmet 2027">
+  <meta name="theme-color" content="#F8F6F1">
+
+  <!-- Tyylikkäät fontit (fallback-fonteilla ilman riippuvuutta verkkoyhteyteen) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #F8F6F1;
+      --surface: #FFFFFF;
+      --surface-soft: #F1EDE4;
+      --text: #2C2A29;
+      --text-muted: #6E6862;
+      --primary: #3B5249;
+      --primary-light: #EAF0ED;
+      --primary-hover: #2E4139;
+      --accent: #B86B4B;
+      --accent-light: #F7ECE6;
+      --border: #E6E0D6;
+      --danger: #B4433C;
+      --danger-light: #F9EAE9;
+      --shadow-sm: 0 2px 8px rgba(44, 42, 41, 0.04);
+      --shadow-md: 0 6px 20px rgba(44, 42, 41, 0.07);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-serif: 'Playfair Display', Georgia, Cambria, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    /* Yläpalkki */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 246, 241, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(230, 224, 214, 0.7);
+      padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+    }
+
+    .app-header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .header-pill {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Tallennusvaroituksen banneri */
+    .storage-warning {
+      display: none;
+      max-width: 680px;
+      margin: 12px auto 0;
+      padding: 12px 16px;
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid rgba(180, 67, 60, 0.25);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+
+    .storage-warning.show {
+      display: block;
+    }
+
+    /* Pääsisältö */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2.section-title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      margin: 0 0 14px;
+      color: var(--text);
+    }
+
+    h3.card-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+
+    /* Kortit */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, #FFFFFF 0%, #F4F7F5 100%);
+      border: 1px solid rgba(59, 82, 73, 0.16);
+      padding: 22px 20px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .progress-big {
+      font-family: var(--font-serif);
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .progress-big span {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .progress-pct {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #E4E9E6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary) 0%, #527366 100%);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Tilastoruudukko */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Painikkeet */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      text-decoration: none;
+      line-height: 1.2;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: rgba(180, 67, 60, 0.2);
+    }
+
+    .btn-sm {
+      font-size: 0.82rem;
+      padding: 7px 12px;
+      border-radius: 8px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Varmuuskopion huomautus */
+    .info-box {
+      background: var(--accent-light);
+      border: 1px solid rgba(184, 107, 75, 0.22);
+      color: #5E3A2A;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      margin-top: 14px;
+    }
+
+    /* Haku & suodattimet */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-input, .input, .select, .textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus, .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 82, 73, 0.12);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 78px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-btn {
+      flex: 0 0 auto;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* Kirjakortit */
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    .book-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .book-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .book-author {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 2px 0 8px;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .badge-read {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge-want {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .badge-tag {
+      background: #F4F1EA;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .book-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #F0EBE1;
+    }
+
+    /* Kelluva Lisää kirja -nappi */
+    .fab-add {
+      position: fixed;
+      right: 18px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      z-index: 25;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(59, 82, 73, 0.32);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fab-add.show {
+      display: inline-flex;
+    }
+
+    /* Haastekohtien accordion-kortit */
+    .challenge-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .challenge-card.completed {
+      border-color: rgba(59, 82, 73, 0.38);
+    }
+
+    .challenge-header {
+      width: 100%;
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+
+    .challenge-num {
+      flex: 0 0 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .challenge-card.completed .challenge-num {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .challenge-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .challenge-text {
+      font-size: 0.96rem;
+      font-weight: 600;
+      line-height: 1.38;
+      margin: 0 0 6px;
+    }
+
+    .challenge-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .challenge-selected-preview {
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin: 2px 0 6px;
+    }
+
+    .challenge-chevron {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+      transition: transform 0.2s ease;
+    }
+
+    .challenge-card.open .challenge-chevron {
+      transform: rotate(180deg);
+    }
+
+    .challenge-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid #F0EBE1;
+    }
+
+    .challenge-card.open .challenge-body {
+      display: block;
+    }
+
+    .group-box {
+      margin-top: 14px;
+    }
+
+    .group-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mini-book {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-book.selected-book {
+      background: var(--primary-light);
+      border-color: rgba(59, 82, 73, 0.28);
+    }
+
+    .mini-book-info {
+      min-width: 0;
+    }
+
+    .mini-book-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .mini-book-author {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .empty-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 6px 0;
+    }
+
+    /* Alapalkin navigaatio (iPhone tab bar) */
+    .tab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .tab-btn {
+      flex: 1;
+      max-width: 140px;
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 1.9;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Modaali */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(44, 42, 41, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 92vh;
+      background: var(--bg);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.22s ease;
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 22px;
+      }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+    .close-btn {
+      background: var(--surface-soft);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .isbn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .isbn-status {
+      font-size: 0.82rem;
+      margin-top: 6px;
+      min-height: 1.1em;
+    }
+
+    .isbn-status.ok { color: var(--primary); font-weight: 500; }
+    .isbn-status.err { color: var(--danger); font-weight: 500; }
+
+    /* Haastekohtien valintalista modaalissa */
+    .challenge-picker {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 6px;
+    }
+
+    .picker-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+
+    .picker-item:hover {
+      background: var(--surface-soft);
+    }
+
+    .picker-item input {
+      margin-top: 2px;
+      accent-color: var(--primary);
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+    }
+
+    /* Toast-ilmoitus */
+    .toast {
+      position: fixed;
+      top: calc(70px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--text);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Vahvistusmodaali (korvaa alert/confirm) */
+    .confirm-box {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      max-width: 380px;
+      width: calc(100% - 32px);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      margin: auto;
+    }
+
+    .confirm-text {
+      font-size: 0.95rem;
+      color: var(--text);
+      margin: 0 0 18px;
+      line-height: 1.45;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Yläpalkki -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div>
+        <h1 class="brand-title">Helmet 2027</h1>
+        <p class="brand-sub">Henkilökohtainen lukuhaasteseuranta</p>
+      </div>
+      <div class="header-pill" id="headerProgressPill">0 / 50</div>
+    </div>
+  </header>
+
+  <!-- Tallennusvaroituksen banneri -->
+  <div class="storage-warning" id="storageWarning">
+    <strong>Huomio tallennustilasta:</strong> Selaimesi ei salli tietojen tallentamista (esim. yksityinen selaus tai täynnä oleva tallennustila). Muutokset eivät säily sivun sulkemisen jälkeen. Muista ladata JSON-varmuuskopio!
+  </div>
+
+  <!-- Pääsisältö -->
+  <main class="container">
+
+    <!-- NÄKYMÄ 1: ETUSIVU -->
+    <section id="view-home" class="view active">
+      <div class="card hero-card">
+        <div class="progress-header">
+          <div>
+            <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:4px;">Suoritetut haastekohdat</div>
+            <div class="progress-big"><span id="statCompleted">0</span> <span>/ 50</span></div>
+          </div>
+          <div class="progress-pct" id="statPct">0 %</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin:12px 0 0;">
+          Haastekohta lasketaan suoritetuksi vasta, kun siihen on valittu luettu kirja.
+        </p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-value" id="statTotalRead">0</div>
+          <div class="stat-label">Luetut kirjat yhteensä</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statWantToRead">0</div>
+          <div class="stat-label">Lukulistalla olevat</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statPrintAndEbook">0</div>
+          <div class="stat-label">Fyysiset &amp; e-kirjat (luetut)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statAudiobooks">0</div>
+          <div class="stat-label">Äänikirjat (luetut)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Varmuuskopiointi &amp; palautus</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin:0 0 14px;">
+          Kaikki kirjasi, haastekohdat ja muistiinpanot tallennetaan vain tähän laitteeseen ja selaimeen. Lataa varmuuskopio säännöllisesti talteen.
+        </p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnExportJson">
+            Lataa varmuuskopio (JSON)
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnImportJsonTrigger">
+            Palauta varmuuskopiosta (JSON)
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+        </div>
+        <div class="info-box">
+          <strong>Tärkeä iPhone-huomio:</strong> Jos lisäät sovelluksen iPhonen aloitusnäyttöön, se käyttää iOS:ssä omaa erillistä tallennustilaansa kuin Safari-selain. Tiedot eivät siirry automaattisesti niiden välillä — käytä JSON-varmuuskopiota tietojen siirtämiseen.
+        </div>
+      </div>
+    </section>
+
+    <!-- NÄKYMÄ 2: KIRJALISTA -->
+    <section id="view-books" class="view">
+      <h2 class="section-title">Oma kirjalista</h2>
+
+      <div class="toolbar">
+        <input type="search" id="bookSearch" class="search-input" placeholder="Hae nimellä, kirjailijalla tai ISBN:llä...">
+        <div class="filter-pills" id="bookFilters">
+          <button type="button" class="pill-btn active" data-filter="all">Kaikki</button>
+          <button type="button" class="pill-btn" data-filter="luettu">Luetut</button>
+          <button type="button" class="pill-btn" data-filter="haluan_lukea">Haluan lukea</button>
+        </div>
+      </div>
+
+      <div id="booksList"></div>
+    </section>
+
+    <!-- NÄKYMÄ 3: HAASTE (50 kohtaa) -->
+    <section id="view-challenge" class="view">
+      <h2 class="section-title">50 haastekohtaa</h2>
+
+      <div class="toolbar">
+        <input type="search" id="challengeSearch" class="search-input" placeholder="Hae haastekohdasta tai numerolla...">
+        <div class="filter-pills" id="challengeFilters">
+          <button type="button" class="pill-btn active" data-filter="all">Kaikki (50)</button>
+          <button type="button" class="pill-btn" data-filter="done">Suoritetut</button>
+          <button type="button" class="pill-btn" data-filter="open">Kesken</button>
+        </div>
+      </div>
+
+      <div id="challengesList"></div>
+    </section>
+
+  </main>
+
+  <!-- Kelluva Lisää kirja -nappi -->
+  <button type="button" class="fab-add" id="fabAddBook">
+    <span>＋</span> Lisää kirja
+  </button>
+
+  <!-- Alapalkin navigaatio -->
+  <nav class="tab-bar" aria-label="Päänavigaatio">
+    <button type="button" class="tab-btn active" data-view="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5L12 3l9 7.5"></path>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+      </svg>
+      <span>Etusivu</span>
+    </button>
+    <button type="button" class="tab-btn" data-view="books">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+      <span>Kirjalista</span>
+    </button>
+    <button type="button" class="tab-btn" data-view="challenge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4"></path>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+      </svg>
+      <span>Haaste</span>
+    </button>
+  </nav>
+
+  <!-- Kirjan lisäys / muokkaus -modaali -->
+  <div class="modal-backdrop" id="bookModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="bookModalTitle">Lisää kirja</h3>
+        <button type="button" class="close-btn" id="btnCloseBookModal" aria-label="Sulje">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="bookIdInput">
+
+        <!-- ISBN-haku -->
+        <div class="form-group">
+          <label class="form-label" for="bookIsbnInput">ISBN-haku (valinnainen)</label>
+          <div class="isbn-row">
+            <input type="text" id="bookIsbnInput" class="input" placeholder="Esim. 9789510451234" inputmode="text">
+            <button type="button" class="btn btn-secondary" id="btnFetchIsbn" style="white-space:nowrap;">Hae tiedot</button>
+          </div>
+          <div class="isbn-status" id="isbnStatus"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="bookTitleInput">Kirjan nimi *</label>
+          <input type="text" id="bookTitleInput" class="input" placeholder="Kirjoita kirjan nimi" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="bookAuthorInput">Kirjailija</label>
+          <input type="text" id="bookAuthorInput" class="input" placeholder="Kirjailijan nimi">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="bookFormatInput">Lukutapa</label>
+            <select id="bookFormatInput" class="select">
+              <option value="fyysinen">Fyysinen kirja</option>
+              <option value="ekirja">E-kirja</option>
+              <option value="aanikirja">Äänikirja</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bookStatusInput">Tila</label>
+            <select id="bookStatusInput" class="select">
+              <option value="haluan_lukea">Haluan lukea</option>
+              <option value="luettu">Luettu</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" id="finishDateGroup">
+          <label class="form-label" for="bookFinishDateInput">Valmistumispäivä</label>
+          <input type="date" id="bookFinishDateInput" class="input">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="bookNotesInput">Omat muistiinpanot</label>
+          <textarea id="bookNotesInput" class="textarea" placeholder="Ajatuksia kirjasta, suosittelija, tunnelmia..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mahdolliset haastekohdat (valitse kaikki sopivat)</label>
+          <input type="search" id="pickerSearch" class="input" placeholder="Etsi haastekohtaa listasta..." style="margin-bottom:8px; padding:8px 11px; font-size:0.88rem;">
+          <div class="challenge-picker" id="challengePicker"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger btn-sm" id="btnDeleteBook" style="visibility:hidden;">Poista kirja</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-secondary" id="btnCancelBookModal">Peruuta</button>
+          <button type="button" class="btn btn-primary" id="btnSaveBook">Tallenna</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mukautettu vahvistusmodaali -->
+  <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
+    <div class="confirm-box" role="dialog" aria-modal="true">
+      <p class="confirm-text" id="confirmText"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-secondary" id="btnConfirmCancel">Peruuta</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmOk">Vahvista</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast-ilmoitus -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'helmet_2027_data_v1';
+
+      // Helmet-lukuhaaste 2027 — tismalleen 50 kohtaa (47 ja 48 ovat erilliset)
+      const CHALLENGES = [
+        "Kirja, jonka valitset ensimmäisen virkkeen perusteella",
+        "Kirjassa soitetaan lankapuhelimella",
+        "Kirjassa on maagista realismia",
+        "Kirjan tapahtumat sijoittuvat miljoonakaupunkiin",
+        "Kirjan kannen pääväri on violetti tai kirjan nimessä on sana violetti",
+        "Kirja, jonka löysit jostain kirjaston näyttelystä tai vinkkilistalta",
+        "Kirjassa on monikulttuurinen perhe tai pariskunta",
+        "Kirjassa käsitellään surua tai ikävää",
+        "Kirja, jonka valitsit kääntäjän tai äänikirjan lukijan perusteella",
+        "Kirjan kannessa tai nimessä on geometrinen muoto (kuten pallo, ympyrä, kolmio tai kuutio)",
+        "Kirjassa käydään kirjastossa",
+        "Kirja, jonka lopun haluaisit muuttaa",
+        "Sarjakuva tai teos, josta on tehty sarjakuvaversio",
+        "Kirja kertoo sisaruksista",
+        "Kirjan tapahtumat sijoittuvat jollekin toiselle planeetalle tai avaruuteen",
+        "Kirjassa on työtön henkilö",
+        "Kirja, jolle keksit itse haastekohdan",
+        "Lasten- tai nuortenkirja, joka on voittanut palkinnon 2010- tai 2020-luvuilla",
+        "Kirjassa käydään Unescon maailmanperintökohteessa",
+        "Pieni eläin tai otus on tärkeä osa tarinaa",
+        "Kirjan nimessä on vähintään neljä sanaa",
+        "Kirja, jota luet ulkona tai julkisella paikalla",
+        "Kirjassa on chilejä",
+        "Kirjan on kirjoittanut saarivaltiosta kotoisin oleva kirjailija",
+        "Kirjassa on jalkapalloilija",
+        "Kirjan kirjoittaja kuuluu seksuaali- tai sukupuolivähemmistöön",
+        "Kirjassa on lukupiiri tai keskustelua kirjasta",
+        "Kirjassa syödään jäätelöä",
+        "Kirjan nimessä on titteli",
+        "Kirjassa on jotain ällöttävää",
+        "Kirjassa on takaumia",
+        "Kirja, jonka pystyt lukemaan päivässä",
+        "Kirjassa ylitetään Atlantti tai viestitään sen yli",
+        "Dystopia tai maailmanloppua käsittelevä kirja",
+        "Kirjan kannessa tai nimessä on hyönteinen",
+        "Kirjassa on rikollisjärjestö tai kirja kertoo järjestäytyneestä rikollisuudesta",
+        "Kirja, jonka valitset sattumanvaraisesti",
+        "Kirjan tapahtumat sijoittuvat Lappiin",
+        "Kirja kirjailijalta, joka on vieraillut Suomessa",
+        "Kirja kirjailijalta, joka mielestäsi ansaitsisi Nobelin kirjallisuuspalkinnon",
+        "Kirjan nimi alkaa K-kirjaimella",
+        "Romantasia",
+        "Kirja sijoittuu vuosituhannen vaihteeseen",
+        "Kirja, jonka lukemisesta tunnet ylpeyttä",
+        "Kirja liittyy Astrid Lindgreniin (syntymästä 120 vuotta)",
+        "Kirjan nimessä on sana varjo tai kirjan kannessa on varjoja",
+        "Kaksi kirjaa, joista toisessa mainitaan toinen",
+        "Kaksi kirjaa, joista toisessa mainitaan toinen",
+        "Kirja on julkaistu vuonna 2027",
+        "Kirjaa on suositellut kirjaston työntekijä"
+      ];
+
+      // Sovelluksen tila
+      function createEmptyState() {
+        const challengesState = {};
+        for (let i = 1; i <= 50; i++) {
+          challengesState[i] = { selectedBookId: null, notes: '' };
+        }
+        return { books: [], challengesState };
+      }
+
+      let state = createEmptyState();
+      let currentView = 'home';
+      let bookFilter = 'all';
+      let challengeFilter = 'all';
+      let openChallenges = new Set();
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      // Apufunktiot
+      function todayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function formatLabel(format) {
+        if (format === 'ekirja') return 'E-kirja';
+        if (format === 'aanikirja') return 'Äänikirja';
+        return 'Fyysinen';
+      }
+
+      function generateId() {
+        return 'b_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function showConfirm(message, onConfirm) {
+        document.getElementById('confirmText').textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+        document.getElementById('confirmModal').setAttribute('aria-hidden', 'false');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+        document.getElementById('confirmModal').setAttribute('aria-hidden', 'true');
+        confirmCallback = null;
+      }
+
+      // localStorage-luku ja tallennus virheensietoisesti
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.books) && parsed.challengesState && typeof parsed.challengesState === 'object') {
+            const clean = createEmptyState();
+            clean.books = parsed.books;
+            for (let i = 1; i <= 50; i++) {
+              const entry = parsed.challengesState[i];
+              if (entry && typeof entry === 'object') {
+                clean.challengesState[i] = {
+                  selectedBookId: entry.selectedBookId || null,
+                  notes: typeof entry.notes === 'string' ? entry.notes : ''
+                };
+              }
+            }
+            state = clean;
+          }
+        } catch (err) {
+          document.getElementById('storageWarning').classList.add('show');
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          document.getElementById('storageWarning').classList.remove('show');
+        } catch (err) {
+          document.getElementById('storageWarning').classList.add('show');
+          showToast('Tallennus selaimeen epäonnistui!');
+        }
+      }
+
+      function getBookById(id) {
+        return state.books.find(b => b.id === id) || null;
+      }
+
+      function isChallengeCompleted(num) {
+        const entry = state.challengesState[num];
+        if (!entry || !entry.selectedBookId) return false;
+        const book = getBookById(entry.selectedBookId);
+        return !!(book && book.status === 'luettu');
+      }
+
+      // Näkymän vaihto
+      function switchView(viewName) {
+        currentView = viewName;
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-' + viewName).classList.add('active');
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === viewName);
+        });
+
+        const fab = document.getElementById('fabAddBook');
+        fab.classList.toggle('show', viewName === 'books');
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        renderAll();
+      }
+
+      // Renderöinti
+      function renderAll() {
+        renderHome();
+        renderBooks();
+        renderChallenges();
+      }
+
+      function renderHome() {
+        let completed = 0;
+        for (let i = 1; i <= 50; i++) {
+          if (isChallengeCompleted(i)) completed++;
+        }
+        const pct = Math.round((completed / 50) * 100);
+        const readBooks = state.books.filter(b => b.status === 'luettu');
+        const wantBooks = state.books.filter(b => b.status === 'haluan_lukea');
+        const printAndEbook = readBooks.filter(b => b.format === 'fyysinen' || b.format === 'ekirja').length;
+        const audiobooks = readBooks.filter(b => b.format === 'aanikirja').length;
+
+        document.getElementById('headerProgressPill').textContent = `${completed} / 50`;
+        document.getElementById('statCompleted').textContent = completed;
+        document.getElementById('statPct').textContent = `${pct} %`;
+        document.getElementById('progressFill').style.width = `${pct}%`;
+        document.getElementById('statTotalRead').textContent = readBooks.length;
+        document.getElementById('statWantToRead').textContent = wantBooks.length;
+        document.getElementById('statPrintAndEbook').textContent = printAndEbook;
+        document.getElementById('statAudiobooks').textContent = audiobooks;
+      }
+
+      function renderBooks() {
+        const listEl = document.getElementById('booksList');
+        const q = (document.getElementById('bookSearch').value || '').trim().toLowerCase();
+
+        const filtered = state.books.filter(book => {
+          if (bookFilter !== 'all' && book.status !== bookFilter) return false;
+          if (!q) return true;
+          return (
+            (book.title || '').toLowerCase().includes(q) ||
+            (book.author || '').toLowerCase().includes(q) ||
+            (book.isbn || '').toLowerCase().includes(q)
+          );
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <p style="margin:0 0 12px;">${state.books.length === 0 ? 'Kirjalistasi on vielä tyhjä.' : 'Ei hakua vastaavia kirjoja.'}</p>
+              ${state.books.length === 0 ? '<button type="button" class="btn btn-primary" id="btnEmptyAddBook">＋ Lisää ensimmäinen kirja</button>' : ''}
+            </div>
+          `;
+          const emptyBtn = document.getElementById('btnEmptyAddBook');
+          if (emptyBtn) emptyBtn.addEventListener('click', () => openBookModal(null, []));
+          return;
+        }
+
+        // Uusimmat / viimeksi lisätyt ylös
+        const sorted = [...filtered].reverse();
+
+        listEl.innerHTML = sorted.map(book => {
+          const isRead = book.status === 'luettu';
+          const tags = (book.challengeIds || [])
+            .slice()
+            .sort((a, b) => a - b)
+            .map(id => `<span class="badge badge-tag">#${id}</span>`)
+            .join('');
+
+          return `
+            <article class="book-card">
+              <div class="book-card-top">
+                <div>
+                  <h3 class="book-title">${escapeHtml(book.title)}</h3>
+                  ${book.author ? `<p class="book-author">${escapeHtml(book.author)}</p>` : ''}
+                </div>
+                <span class="badge ${isRead ? 'badge-read' : 'badge-want'}">
+                  ${isRead ? '✓ Luettu' : 'Haluan lukea'}
+                </span>
+              </div>
+              <div class="badges-row">
+                <span class="badge">${formatLabel(book.format)}</span>
+                ${isRead && book.finishDate ? `<span class="badge">${escapeHtml(book.finishDate)}</span>` : ''}
+                ${tags}
+              </div>
+              <div class="book-actions">
+                <button type="button" class="btn btn-sm ${isRead ? 'btn-secondary' : 'btn-primary'}" data-action="toggle-read" data-id="${escapeHtml(book.id)}">
+                  ${isRead ? 'Palauta lukulistalle' : 'Merkitse luetuksi'}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline" data-action="edit-book" data-id="${escapeHtml(book.id)}">
+                  Muokkaa
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderChallenges() {
+        const listEl = document.getElementById('challengesList');
+        const q = (document.getElementById('challengeSearch').value || '').trim().toLowerCase();
+
+        const items = [];
+        for (let num = 1; num <= 50; num++) {
+          const text = CHALLENGES[num - 1];
+          const done = isChallengeCompleted(num);
+
+          if (challengeFilter === 'done' && !done) continue;
+          if (challengeFilter === 'open' && done) continue;
+
+          if (q && !text.toLowerCase().includes(q) && !String(num).includes(q)) continue;
+
+          const entry = state.challengesState[num] || { selectedBookId: null, notes: '' };
+          const selectedBook = entry.selectedBookId ? getBookById(entry.selectedBookId) : null;
+          const validSelected = selectedBook && selectedBook.status === 'luettu' ? selectedBook : null;
+
+          const altRead = state.books.filter(b =>
+            b.status === 'luettu' &&
+            (b.challengeIds || []).includes(num) &&
+            (!validSelected || b.id !== validSelected.id)
+          );
+
+          const altUnread = state.books.filter(b =>
+            b.status === 'haluan_lukea' &&
+            (b.challengeIds || []).includes(num)
+          );
+
+          const isOpen = openChallenges.has(num);
+
+          items.push(`
+            <div class="challenge-card ${done ? 'completed' : ''} ${isOpen ? 'open' : ''}" data-num="${num}">
+              <button type="button" class="challenge-header" data-action="toggle-challenge" data-num="${num}">
+                <div class="challenge-num">${done ? '✓' : num}</div>
+                <div class="challenge-main">
+                  <div class="challenge-text">${num}. ${escapeHtml(text)}</div>
+                  ${validSelected ? `<div class="challenge-selected-preview">Valittu: ${escapeHtml(validSelected.title)}</div>` : ''}
+                  <div class="challenge-meta">
+                    <span class="badge ${altRead.length ? 'badge-read' : ''}">${altRead.length} luettua vaihtoehtoa</span>
+                    <span class="badge ${altUnread.length ? 'badge-want' : ''}">${altUnread.length} lukematonta</span>
+                  </div>
+                </div>
+                <div class="challenge-chevron">▾</div>
+              </button>
+
+              <div class="challenge-body">
+                <!-- A. Valittu luettu kirja -->
+                <div class="group-box">
+                  <div class="group-label"><span>A. Valittu luettu kirja</span></div>
+                  ${validSelected ? `
+                    <div class="mini-book selected-book">
+                      <div class="mini-book-info">
+                        <div class="mini-book-title">${escapeHtml(validSelected.title)}</div>
+                        <div class="mini-book-author">${escapeHtml(validSelected.author || '')} · ${formatLabel(validSelected.format)}</div>
+                      </div>
+                      <button type="button" class="btn btn-sm btn-secondary" data-action="unselect-book" data-num="${num}">
+                        Palauta vaihtoehtoihin
+                      </button>
+                    </div>
+                  ` : `<div class="empty-hint">Ei vielä valittua luettua kirjaa tähän kohtaan.</div>`}
+                </div>
+
+                <!-- B. Vaihtoehtoiset luetut kirjat -->
+                <div class="group-box">
+                  <div class="group-label"><span>B. Vaihtoehtoiset luetut kirjat (${altRead.length})</span></div>
+                  ${altRead.length ? altRead.map(b => `
+                    <div class="mini-book">
+                      <div class="mini-book-info">
+                        <div class="mini-book-title">${escapeHtml(b.title)}</div>
+                        <div class="mini-book-author">${escapeHtml(b.author || '')} · ${formatLabel(b.format)}</div>
+                      </div>
+                      <button type="button" class="btn btn-sm btn-primary" data-action="select-book" data-num="${num}" data-id="${escapeHtml(b.id)}">
+                        Valitse tähän kohtaan
+                      </button>
+                    </div>
+                  `).join('') : `<div class="empty-hint">Ei muita tähän kohtaan sopivia luettuja kirjoja.</div>`}
+                </div>
+
+                <!-- C. Vaihtoehtoiset lukemattomat kirjat -->
+                <div class="group-box">
+                  <div class="group-label"><span>C. Vaihtoehtoiset lukemattomat kirjat (${altUnread.length})</span></div>
+                  ${altUnread.length ? altUnread.map(b => `
+                    <div class="mini-book">
+                      <div class="mini-book-info">
+                        <div class="mini-book-title">${escapeHtml(b.title)}</div>
+                        <div class="mini-book-author">${escapeHtml(b.author || '')} · ${formatLabel(b.format)}</div>
+                      </div>
+                      <button type="button" class="btn btn-sm btn-outline" data-action="mark-read-in-challenge" data-id="${escapeHtml(b.id)}">
+                        Merkitse luetuksi
+                      </button>
+                    </div>
+                  `).join('') : `<div class="empty-hint">Ei tähän kohtaan sopivia kirjoja lukulistalla.</div>`}
+                </div>
+
+                <!-- Muistiinpanot & Lisää uusi kirja -->
+                <div class="group-box">
+                  <label class="group-label" for="ch-note-${num}"><span>Haastekohdan muistiinpanot</span></label>
+                  <textarea id="ch-note-${num}" class="textarea" data-action="challenge-note" data-num="${num}" placeholder="Esim. vinkkejä tai ideoita tähän kohtaan...">${escapeHtml(entry.notes || '')}</textarea>
+                </div>
+
+                <div style="margin-top:12px;">
+                  <button type="button" class="btn btn-secondary btn-block btn-sm" data-action="add-book-for-challenge" data-num="${num}">
+                    ＋ Lisää uusi kirja tähän kohtaan
+                  </button>
+                </div>
+              </div>
+            </div>
+          `);
+        }
+
+        listEl.innerHTML = items.length ? items.join('') : `<div class="empty-state">Ei hakua vastaavia haastekohtia.</div>`;
+      }
+
+      // Kirjamodaali
+      function renderChallengePicker(selectedIds, filterText) {
+        const picker = document.getElementById('challengePicker');
+        const q = (filterText || '').trim().toLowerCase();
+        const set = new Set(selectedIds);
+        const rows = [];
+        for (let i = 1; i <= 50; i++) {
+          const text = CHALLENGES[i - 1];
+          if (q && !text.toLowerCase().includes(q) && !String(i).includes(q)) continue;
+          rows.push(`
+            <label class="picker-item">
+              <input type="checkbox" value="${i}" ${set.has(i) ? 'checked' : ''}>
+              <span><strong>${i}.</strong> ${escapeHtml(text)}</span>
+            </label>
+          `);
+        }
+        picker.innerHTML = rows.join('');
+      }
+
+      function getCheckedChallengeIds() {
+        const checked = [];
+        document.querySelectorAll('#challengePicker input[type="checkbox"]:checked').forEach(cb => {
+          checked.push(Number(cb.value));
+        });
+        return checked;
+      }
+
+      function openBookModal(bookId, preselectedChallengeIds) {
+        const modal = document.getElementById('bookModal');
+        const isEdit = !!bookId;
+        const book = isEdit ? getBookById(bookId) : null;
+
+        document.getElementById('bookModalTitle').textContent = isEdit ? 'Muokkaa kirjaa' : 'Lisää kirja';
+        document.getElementById('bookIdInput').value = book ? book.id : '';
+        document.getElementById('bookIsbnInput').value = book ? (book.isbn || '') : '';
+        document.getElementById('bookTitleInput').value = book ? (book.title || '') : '';
+        document.getElementById('bookAuthorInput').value = book ? (book.author || '') : '';
+        document.getElementById('bookFormatInput').value = book ? (book.format || 'fyysinen') : 'fyysinen';
+        document.getElementById('bookStatusInput').value = book ? (book.status || 'haluan_lukea') : 'haluan_lukea';
+        document.getElementById('bookFinishDateInput').value = book ? (book.finishDate || '') : todayISO();
+        document.getElementById('bookNotesInput').value = book ? (book.notes || '') : '';
+        document.getElementById('isbnStatus').textContent = '';
+        document.getElementById('isbnStatus').className = 'isbn-status';
+        document.getElementById('pickerSearch').value = '';
+
+        const initialIds = book ? (book.challengeIds || []) : (preselectedChallengeIds || []);
+        renderChallengePicker(initialIds, '');
+
+        const delBtn = document.getElementById('btnDeleteBook');
+        delBtn.style.visibility = isEdit ? 'visible' : 'hidden';
+
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeBookModal() {
+        const modal = document.getElementById('bookModal');
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+
+      function saveBookFromModal() {
+        const id = document.getElementById('bookIdInput').value;
+        const title = document.getElementById('bookTitleInput').value.trim();
+        if (!title) {
+          showToast('Anna kirjalle vähintään nimi.');
+          document.getElementById('bookTitleInput').focus();
+          return;
+        }
+
+        const isbn = document.getElementById('bookIsbnInput').value.trim();
+        const author = document.getElementById('bookAuthorInput').value.trim();
+        const format = document.getElementById('bookFormatInput').value;
+        const status = document.getElementById('bookStatusInput').value;
+        const finishDate = status === 'luettu' ? (document.getElementById('bookFinishDateInput').value || todayISO()) : '';
+        const notes = document.getElementById('bookNotesInput').value.trim();
+        const challengeIds = getCheckedChallengeIds();
+
+        if (id) {
+          const existing = getBookById(id);
+          if (existing) {
+            existing.title = title;
+            existing.author = author;
+            existing.isbn = isbn;
+            existing.format = format;
+            existing.status = status;
+            existing.finishDate = finishDate;
+            existing.notes = notes;
+            existing.challengeIds = challengeIds;
+          }
+          showToast('Kirjan tiedot päivitetty.');
+        } else {
+          state.books.push({
+            id: generateId(),
+            title,
+            author,
+            isbn,
+            format,
+            status,
+            finishDate,
+            notes,
+            challengeIds
+          });
+          showToast('Kirja lisätty listalle.');
+        }
+
+        saveState();
+        closeBookModal();
+        renderAll();
+      }
+
+      function deleteBook(id) {
+        state.books = state.books.filter(b => b.id !== id);
+        for (let i = 1; i <= 50; i++) {
+          if (state.challengesState[i] && state.challengesState[i].selectedBookId === id) {
+            state.challengesState[i].selectedBookId = null;
+          }
+        }
+        saveState();
+        closeBookModal();
+        renderAll();
+        showToast('Kirja poistettu.');
+      }
+
+      // ISBN-kelpoisuus ja Open Library -haku
+      function cleanIsbn(raw) {
+        return String(raw || '').replace(/[\s-]/g, '').toUpperCase();
+      }
+
+      function isValidIsbn(isbn) {
+        if (/^\d{9}[\dX]$/.test(isbn)) {
+          let sum = 0;
+          for (let i = 0; i < 10; i++) {
+            const val = isbn[i] === 'X' ? 10 : parseInt(isbn[i], 10);
+            sum += val * (10 - i);
+          }
+          return sum % 11 === 0;
+        }
+        if (/^\d{13}$/.test(isbn)) {
+          let sum = 0;
+          for (let i = 0; i < 13; i++) {
+            sum += parseInt(isbn[i], 10) * (i % 2 === 0 ? 1 : 3);
+          }
+          return sum % 10 === 0;
+        }
+        return false;
+      }
+
+      async function fetchIsbnData() {
+        const raw = document.getElementById('bookIsbnInput').value;
+        const isbn = cleanIsbn(raw);
+        const statusEl = document.getElementById('isbnStatus');
+
+        if (!isbn) {
+          statusEl.textContent = 'Syötä ensin ISBN-numero.';
+          statusEl.className = 'isbn-status err';
+          return;
+        }
+        if (!isValidIsbn(isbn)) {
+          statusEl.textContent = 'ISBN-numero ei vaikuta kelvolliselta (tarkista ISBN-10 tai ISBN-13).';
+          statusEl.className = 'isbn-status err';
+          return;
+        }
+
+        statusEl.textContent = 'Haetaan tietoja Open Librarysta...';
+        statusEl.className = 'isbn-status';
+
+        try {
+          const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbn)}&format=json&jscmd=data`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Verkkovirhe');
+          const data = await res.json();
+          const entry = data[`ISBN:${isbn}`];
+
+          if (!entry) {
+            statusEl.textContent = 'Kirjaa ei löytynyt tällä ISBN:llä. Voit syöttää tiedot käsin.';
+            statusEl.className = 'isbn-status err';
+            return;
+          }
+
+          if (entry.title) {
+            document.getElementById('bookTitleInput').value = entry.title;
+          }
+          if (entry.authors && entry.authors.length > 0) {
+            document.getElementById('bookAuthorInput').value = entry.authors.map(a => a.name).join(', ');
+          }
+          statusEl.textContent = 'Tiedot täytetty! Tarkista ja muokkaa tarvittaessa.';
+          statusEl.className = 'isbn-status ok';
+        } catch (err) {
+          statusEl.textContent = 'Haku epäonnistui (verkkovirhe). Voit syöttää tiedot käsin.';
+          statusEl.className = 'isbn-status err';
+        }
+      }
+
+      // JSON-varmuuskopiointi ja palautus
+      function exportBackup() {
+        try {
+          const json = JSON.stringify(state, null, 2);
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `helmet-2027-varmuuskopio-${todayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Varmuuskopio ladattu.');
+        } catch (err) {
+          showToast('Varmuuskopion luonti epäonnistui.');
+        }
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || !Array.isArray(parsed.books) || !parsed.challengesState || typeof parsed.challengesState !== 'object') {
+              showToast('Virheellinen varmuuskopiotiedosto.');
+              return;
+            }
+            showConfirm(
+              `Palautetaanko varmuuskopio? Tämä korvaa nykyiset tiedot (${parsed.books.length} kirjaa).`,
+              () => {
+                const clean = createEmptyState();
+                clean.books = parsed.books;
+                for (let i = 1; i <= 50; i++) {
+                  const entry = parsed.challengesState[i];
+                  if (entry && typeof entry === 'object') {
+                    clean.challengesState[i] = {
+                      selectedBookId: entry.selectedBookId || null,
+                      notes: typeof entry.notes === 'string' ? entry.notes : ''
+                    };
+                  }
+                }
+                state = clean;
+                saveState();
+                renderAll();
+                showToast('Varmuuskopio palautettu!');
+              }
+            );
+          } catch (err) {
+            showToast('Tiedoston lukeminen epäonnistui. Varmista, että se on kelvollinen JSON-tiedosto.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Tapahtumakuuntelijat
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      document.getElementById('fabAddBook').addEventListener('click', () => openBookModal(null, []));
+      document.getElementById('btnCloseBookModal').addEventListener('click', closeBookModal);
+      document.getElementById('btnCancelBookModal').addEventListener('click', closeBookModal);
+      document.getElementById('btnSaveBook').addEventListener('click', saveBookFromModal);
+      document.getElementById('btnFetchIsbn').addEventListener('click', fetchIsbnData);
+
+      document.getElementById('btnDeleteBook').addEventListener('click', () => {
+        const id = document.getElementById('bookIdInput').value;
+        if (!id) return;
+        showConfirm('Haluatko varmasti poistaa tämän kirjan? Se poistetaan myös kaikista haastekohtien valinnoista.', () => {
+          deleteBook(id);
+        });
+      });
+
+      // Haastekohtien hakukenttä modaalissa (säilyttää valitut ruksit)
+      let currentPickerSelected = new Set();
+      document.getElementById('challengePicker').addEventListener('change', (e) => {
+        if (e.target.type === 'checkbox') {
+          const val = Number(e.target.value);
+          if (e.target.checked) currentPickerSelected.add(val);
+          else currentPickerSelected.delete(val);
+        }
+      });
+
+      const origRenderPicker = renderChallengePicker;
+      renderChallengePicker = function (selectedIds, filterText) {
+        currentPickerSelected = new Set(selectedIds);
+        origRenderPicker(selectedIds, filterText);
+      };
+
+      getCheckedChallengeIds = function () {
+        return Array.from(currentPickerSelected).sort((a, b) => a - b);
+      };
+
+      document.getElementById('pickerSearch').addEventListener('input', (e) => {
+        origRenderPicker(Array.from(currentPickerSelected), e.target.value);
+      });
+
+      // Kirjalistan haku & suodattimet
+      document.getElementById('bookSearch').addEventListener('input', renderBooks);
+      document.getElementById('bookFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pill-btn');
+        if (!btn) return;
+        bookFilter = btn.dataset.filter;
+        document.querySelectorAll('#bookFilters .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderBooks();
+      });
+
+      // Kirjalistan pikatoiminnot
+      document.getElementById('booksList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (action === 'edit-book') {
+          openBookModal(id, []);
+        } else if (action === 'toggle-read') {
+          const book = getBookById(id);
+          if (!book) return;
+          if (book.status === 'luettu') {
+            book.status = 'haluan_lukea';
+            book.finishDate = '';
+            showToast('Kirja palautettu lukulistalle.');
+          } else {
+            book.status = 'luettu';
+            book.finishDate = todayISO();
+            showToast('Kirja merkitty luetuksi!');
+          }
+          saveState();
+          renderAll();
+        }
+      });
+
+      // Haastekohtien haku & suodattimet
+      document.getElementById('challengeSearch').addEventListener('input', renderChallenges);
+      document.getElementById('challengeFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pill-btn');
+        if (!btn) return;
+        challengeFilter = btn.dataset.filter;
+        document.querySelectorAll('#challengeFilters .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderChallenges();
+      });
+
+      // Haastekohtien toiminnot
+      document.getElementById('challengesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const num = Number(btn.dataset.num);
+        const id = btn.dataset.id;
+
+        if (action === 'toggle-challenge') {
+          if (openChallenges.has(num)) openChallenges.delete(num);
+          else openChallenges.add(num);
+          renderChallenges();
+        } else if (action === 'select-book') {
+          state.challengesState[num].selectedBookId = id;
+          saveState();
+          renderAll();
+          showToast(`Valittu haastekohtaan ${num}.`);
+        } else if (action === 'unselect-book') {
+          state.challengesState[num].selectedBookId = null;
+          saveState();
+          renderAll();
+          showToast('Valinta palautettu vaihtoehtoihin.');
+        } else if (action === 'mark-read-in-challenge') {
+          const book = getBookById(id);
+          if (book) {
+            book.status = 'luettu';
+            book.finishDate = todayISO();
+            saveState();
+            renderAll();
+            showToast('Kirja siirretty luettuihin vaihtoehtoihin.');
+          }
+        } else if (action === 'add-book-for-challenge') {
+          openBookModal(null, [num]);
+        }
+      });
+
+      // Haastekohtien muistiinpanon automaattinen tallennus
+      document.getElementById('challengesList').addEventListener('input', (e) => {
+        if (e.target.dataset.action === 'challenge-note') {
+          const num = Number(e.target.dataset.num);
+          if (!state.challengesState[num]) state.challengesState[num] = { selectedBookId: null, notes: '' };
+          state.challengesState[num].notes = e.target.value;
+          saveState();
+        }
+      });
+
+      // Varmuuskopiointi & palautus
+      document.getElementById('btnExportJson').addEventListener('click', exportBackup);
+      document.getElementById('btnImportJsonTrigger').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        handleImportFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // Vahvistusmodaali
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        const fn = confirmCallback;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+
+      // Käynnistys
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
