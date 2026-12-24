@@ -68,6 +68,16 @@
     button.primary {background:var(--green);color:white}
     button.small {padding:6px 9px;font-size:.82rem}
     button:disabled {opacity:.5}
+    .link-title {
+      background:none;
+      border:none;
+      padding:0;
+      font-weight:700;
+      color:var(--ink);
+      text-align:left;
+      text-decoration:underline;
+      text-decoration-color:rgba(30,34,32,.3);
+    }
     input,select,textarea {
       width:100%;
       min-width:0;
@@ -109,7 +119,7 @@
     .hidden {display:none!important}
     .challenge summary {
       display:grid;
-      grid-template-columns:minmax(0,1fr) 82px 18px;
+      grid-template-columns:minmax(0,1fr) 86px 18px;
       gap:8px;
       align-items:start;
       cursor:pointer;
@@ -125,10 +135,15 @@
       padding:4px;
       text-align:center;
       font-size:.72rem;
+      font-weight:600;
+    }
+    .challenge.done .status {
+      background:var(--green);
+      color:#fff;
     }
     .arrow {text-align:center;color:var(--green)}
     .challenge[open] .arrow {transform:rotate(180deg)}
-    .challenge.done {border-color:#9bb8aa}
+    .challenge.done {border-color:#2c5244}
     .entry {
       background:#efeae0;
       border-radius:9px;
@@ -200,9 +215,6 @@
           <div class="stat"><strong id="readingCount">0</strong><span class="muted">Kesken</span></div>
           <div class="stat"><strong id="wantCount">0</strong><span class="muted">Lukulistalla</span></div>
         </div>
-        <div class="row" style="margin-top:12px">
-          <button id="addBook" type="button" class="primary">+ Lisää kirja</button>
-        </div>
       </div>
 
       <div class="card">
@@ -224,6 +236,9 @@
     </section>
 
     <section id="books" class="hidden">
+      <div class="row" style="margin-bottom:10px">
+        <button id="addBook" type="button" class="primary">+ Lisää kirja</button>
+      </div>
       <div class="toolbar">
         <input id="bookSearch" type="search" placeholder="Hae kirjaa tai kirjailijaa..." />
         <select id="bookFilter">
@@ -436,13 +451,12 @@
           return list.map(b=>`
             <div class="entry">
               <div class="info">
-                <strong>${escapeHtml(b.title)}</strong>
+                <button type="button" class="link-title" data-edit="${escapeHtml(b.id)}">${escapeHtml(b.title)}</button>
                 <small>${escapeHtml(b.author)}</small>
               </div>
-              <button type="button" class="small" data-edit="${escapeHtml(b.id)}">Muokkaa</button>
               ${readBooks
                 ? `<button type="button" class="small primary" data-select="${escapeHtml(b.id)}" data-item="${i}">Valitse</button>`
-                : `<button type="button" class="small" data-done="${escapeHtml(b.id)}">Merkitse luetuksi</button>`
+                : `<button type="button" class="small primary" data-read-select="${escapeHtml(b.id)}" data-item="${i}">Luettu tähän haastekohtaan</button>`
               }
             </div>
           `).join("");
@@ -461,10 +475,9 @@
               ${chosen ? `
                 <div class="entry">
                   <div class="info">
-                    <strong>${escapeHtml(chosen.title)}</strong>
+                    <button type="button" class="link-title" data-edit="${escapeHtml(chosen.id)}">${escapeHtml(chosen.title)}</button>
                     <small>${escapeHtml(chosen.author)}</small>
                   </div>
-                  <button type="button" class="small" data-edit="${escapeHtml(chosen.id)}">Muokkaa</button>
                   <button type="button" class="small" data-clear="${i}">Poista valinta</button>
                 </div>
               ` : '<p class="muted">Ei vielä valintaa</p>'}
@@ -503,7 +516,7 @@
       $("bookList").innerHTML=books.map(b=>`
         <div class="card">
           <div class="row between">
-            <strong>${escapeHtml(b.title)}</strong>
+            <button type="button" class="link-title" data-edit="${escapeHtml(b.id)}">${escapeHtml(b.title)}</button>
             <span class="pill">${
               b.status==="done"?"Valmis":
               b.status==="reading"?"Kesken":"Haluan lukea"
@@ -516,7 +529,6 @@
           <div class="row">
             ${b.status!=="done"
               ? `<button type="button" class="small primary" data-done="${escapeHtml(b.id)}">Merkitse valmiiksi</button>`:""}
-            <button type="button" class="small" data-edit="${escapeHtml(b.id)}">Muokkaa</button>
             <button type="button" class="small" data-delete="${escapeHtml(b.id)}">Poista</button>
           </div>
         </div>
@@ -603,6 +615,11 @@
       return false;
     }
 
+    function normalizeAuthorName(name) {
+      const s = String(name || "").trim();
+      return s.replace(/^([^,]+),\s*(.+)$/, "$2 $1").trim();
+    }
+
     async function getJson(url) {
       const controller=new AbortController();
       const timer=setTimeout(()=>controller.abort(),10000);
@@ -653,12 +670,16 @@
           )
         );
 
-        const r=records.find(x=>x.title&&x.authors?.main) ||
+        const r=records.find(x=>x.title&&(x.authors?.main||x.authors?.primary?.length||x.nonPresenterAuthors?.length)) ||
                 records.find(x=>x.title);
 
         if(r){
-          let author=String(r.authors?.main||"").trim();
-          author=author.replace(/^([^,]+),\s*(.+)$/,"$2 $1");
+          const rawAuthor =
+            r.authors?.main ||
+            r.authors?.primary?.[0]?.name ||
+            r.nonPresenterAuthors?.[0]?.name ||
+            "";
+          const author = normalizeAuthorName(rawAuthor);
           found={title:r.title,author};
         }
       } catch(e) {
@@ -671,18 +692,24 @@
           const data=await getJson(
             "https://openlibrary.org/isbn/"+isbn+".json"
           );
-          let author="";
+          let author=found?.author||"";
 
-          const key=data.authors?.[0]?.key;
-          if(key&&/^\/authors\/OL\d+A$/.test(key)){
-            try {
-              const a=await getJson("https://openlibrary.org"+key+".json");
-              author=a.name||"";
-            }catch(e){}
+          const authorRefs = Array.isArray(data.authors) ? data.authors : [];
+          for (const ref of authorRefs) {
+            const key = typeof ref === "string" ? ref : ref?.key;
+            if (key && /^\/authors\/OL\d+A$/.test(key)) {
+              try {
+                const a=await getJson("https://openlibrary.org"+key+".json");
+                if (a?.name) {
+                  author = normalizeAuthorName(a.name);
+                  break;
+                }
+              }catch(e){}
+            }
           }
 
-          if(data.title && (!found||!found.author))
-            found={title:data.title,author};
+          if(data.title)
+            found={title:found?.title||data.title,author};
         } catch(e) {
           console.warn("Open Library ISBN-haku epäonnistui:",e);
         }
@@ -699,10 +726,10 @@
             (x.isbn||[]).includes(isbn)
           )||(result.docs||[])[0];
 
-          if(b?.title)
+          if(b?.title || b?.author_name?.length)
             found={
-              title:b.title,
-              author:b.author_name?.join(", ")||found?.author||""
+              title:found?.title||b.title||"",
+              author:found?.author||(b.author_name||[]).map(normalizeAuthorName).join(", ")
             };
         }catch(e){}
       }
@@ -742,6 +769,17 @@
         if(book){
           book.status="done";
           if(!book.date)book.date=new Date().toLocaleDateString("sv-SE");
+          save();render();
+        }
+      }
+
+      if(b.dataset.readSelect){
+        const book=bookById(b.dataset.readSelect);
+        const i=Number(b.dataset.item);
+        if(book && book.challenges.includes(i)){
+          book.status="done";
+          if(!book.date)book.date=new Date().toLocaleDateString("sv-SE");
+          state.selected[i]=book.id;
           save();render();
         }
       }
