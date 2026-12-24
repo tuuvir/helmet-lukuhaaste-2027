@@ -200,6 +200,7 @@
     .checks input {width:auto}
     .warning {
       background:var(--amber-bg);
+      color:var(--amber-ink);
       padding:10px;
       border-radius:9px;
       margin-bottom:12px;
@@ -385,6 +386,17 @@
       c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
     );
 
+    function showWarning(msg) {
+      const el = $("warning");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    window.addEventListener("error", e => {
+      showWarning("Sovelluksessa tapahtui virhe: " + (e.message || "tuntematon virhe"));
+    });
+
     function emptyState() {
       return {books:[],notes:{},selected:{},lastBackup:""};
     }
@@ -414,12 +426,11 @@
       try {
         localStorage.setItem(KEY,JSON.stringify(state));
         storageOK = true;
+        $("warning").classList.add("hidden");
       } catch(e) {
         storageOK = false;
+        showWarning("Tallennus ei onnistunut. Tiedot eivät välttämättä säily.");
       }
-      $("warning").classList.toggle("hidden",storageOK);
-      $("warning").textContent =
-        "Tallennus ei onnistunut. Tiedot eivät välttämättä säily.";
     }
 
     function bookById(id) {
@@ -429,7 +440,7 @@
     function selectedBook(i) {
       const b = bookById(state.selected[i]);
       return b && b.status==="done" &&
-        b.challenges.includes(i) ? b : null;
+        Array.isArray(b.challenges) && b.challenges.includes(i) ? b : null;
     }
 
     function assignBookToSingleChallenge(bookId, challengeNum) {
@@ -490,7 +501,7 @@
         if(q && !(i+". "+name).toLowerCase().includes(q)) return "";
 
         const matching=state.books.filter(
-          b=>b.challenges.includes(i)
+          b=>Array.isArray(b.challenges) && b.challenges.includes(i)
         );
         const chosen=selectedBook(i);
         const read=matching.filter(
@@ -563,13 +574,13 @@
       const books=state.books
         .filter(b=>
           (filter==="all"||b.status===filter) &&
-          (b.title+" "+b.author).toLowerCase().includes(q)
+          ((b.title||"")+" "+(b.author||"")).toLowerCase().includes(q)
         )
         .sort((a,b)=>{
-          if(sort==="title") return a.title.localeCompare(b.title,"fi");
-          if(sort==="author") return a.author.localeCompare(b.author,"fi");
+          if(sort==="title") return (a.title||"").localeCompare(b.title||"","fi");
+          if(sort==="author") return (a.author||"").localeCompare(b.author||"","fi");
           const diff = statusOrder(a.status) - statusOrder(b.status);
-          return diff || a.title.localeCompare(b.title,"fi");
+          return diff || (a.title||"").localeCompare(b.title||"","fi");
         });
 
       $("bookList").innerHTML=books.map(b=>`
@@ -915,6 +926,76 @@
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     };
 
+    function normalizeImportedBook(b) {
+      const statusMap = {
+        haluan_lukea: "want",
+        want: "want",
+        kesken: "reading",
+        reading: "reading",
+        luettu: "done",
+        valmis: "done",
+        done: "done"
+      };
+      const formatMap = {
+        aanikirja: "audiobook",
+        audiobook: "audiobook",
+        ekirja: "ebook",
+        ebook: "ebook",
+        fyysinen: "physical",
+        physical: "physical"
+      };
+      const challenges = Array.isArray(b.challenges)
+        ? b.challenges
+        : Array.isArray(b.challengeIds)
+          ? b.challengeIds
+          : [];
+
+      return {
+        id: b.id || ("b_" + Date.now() + "_" + Math.random().toString(36).slice(2)),
+        isbn: b.isbn || "",
+        title: b.title || "",
+        author: b.author || "",
+        format: formatMap[b.format] || "physical",
+        status: statusMap[b.status] || "want",
+        date: b.date || b.finishDate || "",
+        notes: b.notes || "",
+        challenges: challenges.map(Number).filter(n => n >= 1 && n <= 50)
+      };
+    }
+
+    function normalizeImportedNotes(parsed) {
+      const notes = { ...(parsed.notes || {}) };
+      if (parsed.challengesState && typeof parsed.challengesState === "object") {
+        for (const [key, val] of Object.entries(parsed.challengesState)) {
+          if (val && typeof val.notes === "string" && val.notes.trim()) {
+            notes[key] = val.notes;
+          }
+        }
+      }
+      return notes;
+    }
+
+    function normalizeImportedSelected(parsed, books) {
+      const selected = { ...(parsed.selected || {}) };
+      const validBookIds = new Set(books.map(b => b.id));
+
+      if (parsed.challengesState && typeof parsed.challengesState === "object") {
+        for (const [key, val] of Object.entries(parsed.challengesState)) {
+          const bookId = val?.selectedBookId;
+          if (bookId && validBookIds.has(bookId)) {
+            selected[key] = bookId;
+          }
+        }
+      }
+
+      for (const key of Object.keys(selected)) {
+        if (!validBookIds.has(selected[key])) {
+          delete selected[key];
+        }
+      }
+      return selected;
+    }
+
     $("restoreBtn").onclick=()=>$("restoreFile").click();
 
     $("restoreFile").onchange=e=>{
@@ -925,10 +1006,11 @@
         try{
           const parsed=JSON.parse(String(reader.result));
           if(!parsed||!Array.isArray(parsed.books))throw Error("Virheellinen tiedosto");
+          const books=parsed.books.map(normalizeImportedBook);
           state={
-            books:parsed.books,
-            notes:parsed.notes||{},
-            selected:parsed.selected||{},
+            books,
+            notes:normalizeImportedNotes(parsed),
+            selected:normalizeImportedSelected(parsed,books),
             lastBackup:typeof parsed.lastBackup === "string" ? parsed.lastBackup : state.lastBackup
           };
           save();
@@ -943,6 +1025,9 @@
     };
 
     render();
+    if (!storageOK) {
+      showWarning("Selaimen tallennustilaan ei saatu yhteyttä.");
+    }
   </script>
 </body>
 </html>
