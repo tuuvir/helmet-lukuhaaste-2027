@@ -15,6 +15,8 @@
       --muted:#5e6661;
       --green:#2c5244;
       --soft:#e3ece7;
+      --amber-bg:#fff0ce;
+      --amber-ink:#694500;
       --line:#dfd8ca;
     }
     * {box-sizing:border-box}
@@ -46,8 +48,8 @@
       margin-bottom:12px;
     }
     .test {
-      background:#fff0ce;
-      color:#694500;
+      background:var(--amber-bg);
+      color:var(--amber-ink);
       padding:8px 12px;
       border-radius:9px;
       font-weight:700;
@@ -55,7 +57,7 @@
     }
     .muted {color:var(--muted);font-size:.85rem}
     .row {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .between {justify-content:space-between}
+    .between {justify-content:space-between;flex-wrap:nowrap}
     button,input,select,textarea {font:inherit}
     button {
       border:1px solid var(--line);
@@ -163,14 +165,27 @@
       border-radius:20px;
       padding:4px 8px;
       font-size:.78rem;
+      font-weight:600;
       white-space:nowrap;
+      flex-shrink:0;
+    }
+    .pill.status-reading {
+      background:var(--amber-bg);
+      color:var(--amber-ink);
+    }
+    .pill.status-done {
+      background:var(--green);
+      color:#fff;
     }
     .book-line {
       display:flex;
       justify-content:space-between;
-      align-items:baseline;
+      align-items:flex-start;
       gap:10px;
-      flex-wrap:wrap;
+    }
+    .book-line .meta {
+      flex:1;
+      min-width:0;
     }
     dialog {
       width:min(560px,calc(100% - 20px));
@@ -192,7 +207,7 @@
     .checks label {display:flex;gap:8px;margin:7px 0;font-size:.84rem}
     .checks input {width:auto}
     .warning {
-      background:#fff0ce;
+      background:var(--amber-bg);
       padding:10px;
       border-radius:9px;
       margin-bottom:12px;
@@ -446,6 +461,12 @@
       return "Haluan lukea";
     }
 
+    function statusClass(status) {
+      if (status === "done") return "pill status-done";
+      if (status === "reading") return "pill status-reading";
+      return "pill";
+    }
+
     function render() {
       const completed = CHALLENGES.filter(
         (_,i)=>selectedBook(i+1)
@@ -558,11 +579,11 @@
       $("bookList").innerHTML=books.map(b=>`
         <div class="card">
           <div class="book-line">
-            <div>
+            <div class="meta">
               <button type="button" class="link-title" data-edit="${escapeHtml(b.id)}">${escapeHtml(b.title)}</button>
-              <span class="muted"> · ${escapeHtml(b.author)}</span>
+              <div class="muted">${escapeHtml(b.author)}</div>
             </div>
-            <span class="pill">${statusText(b.status)}</span>
+            <span class="${statusClass(b.status)}">${statusText(b.status)}</span>
           </div>
           <div class="row" style="margin-top:8px">
             ${b.status!=="done"
@@ -708,13 +729,18 @@
           )
         );
 
-        const r=records.find(x=>x.title&&(x.authors?.main||x.authors?.primary?.length||x.nonPresenterAuthors?.length)) ||
-                records.find(x=>x.title);
+        const r=records.find(x=>x.title&&(
+          x.authors?.main ||
+          x.authors?.primary?.length ||
+          x.authors?.secondary?.length ||
+          x.nonPresenterAuthors?.length
+        )) || records.find(x=>x.title);
 
         if(r){
           const rawAuthor =
             r.authors?.main ||
             r.authors?.primary?.[0]?.name ||
+            r.authors?.secondary?.[0]?.name ||
             r.nonPresenterAuthors?.[0]?.name ||
             "";
           const author = normalizeAuthorName(rawAuthor);
@@ -746,6 +772,10 @@
             }
           }
 
+          if (!author && data.by_statement) {
+            author = normalizeAuthorName(String(data.by_statement).split(/[.,;]/)[0]);
+          }
+
           if(data.title)
             found={title:found?.title||data.title,author};
         } catch(e) {
@@ -753,7 +783,24 @@
         }
       }
 
-      // 3. Open Library: laajempi ISBN-haku
+      // 3. Open Library: Books API (authors-taulukko)
+      if(!found?.title||!found?.author){
+        try {
+          const data=await getJson(
+            "https://openlibrary.org/api/books?bibkeys=ISBN:"+isbn+"&jscmd=data&format=json"
+          );
+          const entry=data?.["ISBN:"+isbn];
+          if(entry){
+            const names=(entry.authors||[]).map(x=>normalizeAuthorName(x?.name)).filter(Boolean);
+            found={
+              title:found?.title||entry.title||"",
+              author:found?.author||names.join(", ")
+            };
+          }
+        }catch(e){}
+      }
+
+      // 4. Open Library: laajempi ISBN-haku
       if(!found?.title||!found?.author){
         try {
           const result=await getJson(
