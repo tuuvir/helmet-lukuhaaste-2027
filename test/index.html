@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+
+
+
+
+
+
+
+Helmet 2027 | Testiversio
+
+:root {
+  --bg:#f7f4ee;
+  --card:#fffdf9;
+  --ink:#1e2220;
+  --muted:#5e6661;
+  --green:#2c5244;
+  --soft:#e3ece7;
+  --line:#dfd8ca;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding-bottom:90px;
+  line-height:1.45;
+}
+header {
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding:12px 16px;
+}
+h1 {font-size:1.2rem;margin:0}
+h2 {font-size:1.05rem;margin:0 0 10px}
+h3 {font-size:.9rem;margin:12px 0 6px}
+main {max-width:760px;margin:auto;padding:14px}
+.card,details.challenge {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:12px;
+}
+.test {
+  background:#fff0ce;
+  color:#694500;
+  padding:8px 12px;
+  border-radius:9px;
+  font-weight:700;
+  margin-bottom:12px;
+}
+.muted {color:var(--muted);font-size:.85rem}
+.row {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between {justify-content:space-between}
+button,input,select,textarea {font:inherit}
+button {
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:9px 11px;
+  background:var(--card);
+  color:var(--ink);
+  cursor:pointer;
+}
+button.primary {background:var(--green);color:white}
+button.small {padding:6px 9px;font-size:.82rem}
+button:disabled {opacity:.5}
+input,select,textarea {
+  width:100%;
+  min-width:0;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:white;
+  color:var(--ink);
+}
+textarea {resize:vertical}
+label.field {
+  display:block;
+  font-size:.85rem;
+  font-weight:600;
+  margin:12px 0 4px;
+}
+.toolbar {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.toolbar input {flex:1 1 170px}
+.toolbar select {width:auto}
+.stats {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat {background:#efeae0;padding:12px;text-align:center;border-radius:10px}
+.stat strong {display:block;color:var(--green);font-size:1.3rem}
+.bar {height:10px;background:#efeae0;border-radius:20px;overflow:hidden;margin:10px 0}
+.bar div {height:100%;background:var(--green);width:0}
+nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:var(--card);
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:5px;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+}
+nav button {font-size:.8rem;padding:10px 4px}
+nav button.active {background:var(--green);color:white}
+.hidden {display:none!important}
+.challenge summary {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 82px 18px;
+  gap:8px;
+  align-items:start;
+  cursor:pointer;
+  list-style:none;
+}
+.challenge summary::-webkit-details-marker {display:none}
+.challenge summary::marker {content:""}
+.challenge .name {font-weight:600;font-size:.95rem}
+.challenge .status {
+  background:var(--soft);
+  color:var(--green);
+  border-radius:20px;
+  padding:4px;
+  text-align:center;
+  font-size:.72rem;
+}
+.arrow {text-align:center;color:var(--green)}
+.challenge[open] .arrow {transform:rotate(180deg)}
+.challenge.done {border-color:#9bb8aa}
+.entry {
+  background:#efeae0;
+  border-radius:9px;
+  padding:9px;
+  margin:6px 0;
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.entry .info {flex:1;min-width:0}
+.entry small {display:block;color:var(--muted)}
+.section {margin:12px 0}
+.section h3 {color:var(--muted)}
+.pill {
+  background:var(--soft);
+  color:var(--green);
+  border-radius:20px;
+  padding:4px 8px;
+  font-size:.78rem;
+}
+dialog {
+  width:min(560px,calc(100% - 20px));
+  max-height:90dvh;
+  overflow:auto;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:16px;
+  background:var(--card);
+}
+dialog::backdrop {background:#0007}
+.checks {
+  max-height:210px;
+  overflow:auto;
+  border:1px solid var(--line);
+  padding:8px;
+  border-radius:9px;
+}
+.checks label {display:flex;gap:8px;margin:7px 0;font-size:.84rem}
+.checks input {width:auto}
+.warning {
+  background:#fff0ce;
+  padding:10px;
+  border-radius:9px;
+  margin-bottom:12px;
+}
+
+
+
+
+
+  📚 Helmet-lukuhaaste 2027
+  TESTIVERSIO
+
+
+
+🧪 TESTIVERSIO – erilliset testikirjat
+
+
+
+  
+    Haasteen eteneminen
+    
+      0/50
+      0 %
+    
+    
+    
+      0Kesken
+      0Lukulistalla
+    
+    
+      + Lisää kirja
+    
+  
+
+  
+    Varmuuskopiointi
+    Testiversion tiedot ovat erillään oikeasta lukulistastasi.
+    Varmuuskopioi JSON
+    Palauta JSON
+    
+  
+
+
+
+  
+  
+
+
+
+  
+    
+    
+      Kaikki
+      Haluan lukea
+      Kesken
+      Luettu / kuunneltu
+    
+  
+  
+
+
+
+
+  Etusivu
+  Haastekohdat
+  Oma kirjalista
+
+
+
+
+  Lisää kirja
+
+  ISBN
+  
+    
+    Hae
+  
+  
+
+  Kirjan nimi
+  
+
+  Kirjailija
+  
+
+  Lukutapa
+  
+    Fyysinen kirja
+    E-kirja
+    Äänikirja
+  
+
+  Tila
+  
+    Haluan lukea
+    Kesken
+    Luettu / kuunneltu
+  
+
+  Valmistumispäivä
+  
+
+  Muistiinpanot
+  
+
+  Mahdolliset haastekohdat
+  
+
+  
+    Tallenna
+    Peruuta
+  
+
+
+
+
+const CHALLENGES = [
+"Kirja, jonka valitset ensimmäisen virkkeen perusteella",
+"Kirjassa soitetaan lankapuhelimella",
+"Kirjassa on maagista realismia",
+"Kirjan tapahtumat sijoittuvat miljoonakaupunkiin",
+"Kirjan kannen pääväri on violetti tai kirjan nimessä on sana violetti",
+"Kirja, jonka löysit jostain kirjaston näyttelystä tai vinkkilistalta",
+"Kirjassa on monikulttuurinen perhe tai pariskunta",
+"Kirjassa käsitellään surua tai ikävää",
+"Kirja, jonka valitsit kääntäjän tai äänikirjan lukijan perusteella",
+"Kirjan kannessa tai nimessä on geometrinen muoto (kuten pallo, ympyrä, kolmio tai kuutio)",
+"Kirjassa käydään kirjastossa",
+"Kirja, jonka lopun haluaisit muuttaa",
+"Sarjakuva tai teos, josta on tehty sarjakuvaversio",
+"Kirja kertoo sisaruksista",
+"Kirjan tapahtumat sijoittuvat jollekin toiselle planeetalle tai avaruuteen",
+"Kirjassa on työtön henkilö",
+"Kirja, jolle keksit itse haastekohdan",
+"Lasten- tai nuortenkirja, joka on voittanut palkinnon 2010- tai 2020-luvuilla",
+"Kirjassa käydään Unescon maailmanperintökohteessa",
+"Pieni eläin tai otus on tärkeä osa tarinaa",
+"Kirjan nimessä on vähintään neljä sanaa",
+"Kirja, jota luet ulkona tai julkisella paikalla",
+"Kirjassa on chilejä",
+"Kirjan on kirjoittanut saarivaltiosta kotoisin oleva kirjailija",
+"Kirjassa on jalkapalloilija",
+"Kirjan kirjoittaja kuuluu seksuaali- tai sukupuolivähemmistöön",
+"Kirjassa on lukupiiri tai keskustelua kirjasta",
+"Kirjassa syödään jäätelöä",
+"Kirjan nimessä on titteli",
+"Kirjassa on jotain ällöttävää",
+"Kirjassa on takaumia",
+"Kirja, jonka pystyt lukemaan päivässä",
+"Kirjassa ylitetään Atlantti tai viestitään sen yli",
+"Dystopia tai maailmanloppua käsittelevä kirja",
+"Kirjan kannessa tai nimessä on hyönteinen",
+"Kirjassa on rikollisjärjestö tai kirja kertoo järjestäytyneestä rikollisuudesta",
+"Kirja, jonka valitset sattumanvaraisesti",
+"Kirjan tapahtumat sijoittuvat Lappiin",
+"Kirja kirjailijalta, joka on vieraillut Suomessa",
+"Kirja kirjailijalta, joka mielestäsi ansaitsisi Nobelin kirjallisuuspalkinnon",
+"Kirjan nimi alkaa K-kirjaimella",
+"Romantasia",
+"Kirja sijoittuu vuosituhannen vaihteeseen",
+"Kirja, jonka lukemisesta tunnet ylpeyttä",
+"Kirja liittyy Astrid Lindgreniin (syntymästä 120 vuotta)",
+"Kirjan nimessä on sana varjo tai kirjan kannessa on varjoja",
+"Kaksi kirjaa, joista toisessa mainitaan toinen",
+"Kaksi kirjaa, joista toisessa mainitaan toinen",
+"Kirja on julkaistu vuonna 2027",
+"Kirjaa on suositellut kirjaston työntekijä"
+];
+
+const KEY = "helmet_2027_TEST_data_v1";
+const $ = id => document.getElementById(id);
+const escapeHtml = s => String(s ?? "").replace(
+  /[&<>"']/g,
+  c => ({"&":"&","<":"<",">":">",'"':""","'":"'"}[c])
+);
+
+function emptyState() {
+  return {books:[],notes:{},selected:{}};
+}
+
+let state = emptyState();
+let editing = null;
+let storageOK = true;
+
+try {
+  const saved = localStorage.getItem(KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (Array.isArray(parsed.books)) {
+      state = {
+        books:parsed.books,
+        notes:parsed.notes || {},
+        selected:parsed.selected || {}
+      };
+    }
+  }
+} catch(e) {
+  storageOK = false;
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY,JSON.stringify(state));
+    storageOK = true;
+  } catch(e) {
+    storageOK = false;
+  }
+  $("warning").classList.toggle("hidden",storageOK);
+  $("warning").textContent =
+    "Tallennus ei onnistunut. Tiedot eivät välttämättä säily.";
+}
+
+function bookById(id) {
+  return state.books.find(b=>b.id===id);
+}
+
+function selectedBook(i) {
+  const b = bookById(state.selected[i]);
+  return b && b.status==="done" &&
+    b.challenges.includes(i) ? b : null;
+}
+
+function render() {
+  const completed = CHALLENGES.filter(
+    (_,i)=>selectedBook(i+1)
+  ).length;
+
+  $("progress").textContent = completed+"/50";
+  $("percent").textContent = completed*2+" %";
+  $("bar").style.width = completed*2+"%";
+
+  $("readingCount").textContent =
+    state.books.filter(b=>b.status==="reading").length;
+
+  $("wantCount").textContent =
+    state.books.filter(b=>b.status==="want").length;
+
+  renderChallenges();
+  renderBooks();
+}
+
+function renderChallenges() {
+  const q = $("challengeSearch").value.toLowerCase();
+
+  $("challengeList").innerHTML = CHALLENGES.map((name,index)=>{
+    const i=index+1;
+    if(q && !(i+". "+name).toLowerCase().includes(q)) return "";
+
+    const matching=state.books.filter(
+      b=>b.challenges.includes(i)
+    );
+    const chosen=selectedBook(i);
+    const read=matching.filter(
+      b=>b.status==="done" && b.id!==chosen?.id
+    );
+    const unread=matching.filter(b=>b.status!=="done");
+
+    function rows(list,readBooks) {
+      return list.map(b=>`
+        
+          
+            ${escapeHtml(b.title)}
+            ${escapeHtml(b.author)}
+          
+          
+            Muokkaa
+          
+          
+            ${readBooks ? "Valitse" : "Merkitse luetuksi"}
+          
+        
+      `).join("");
+    }
+
+    return `
+      
+        
+          ${i}. ${escapeHtml(name)}
+          ${chosen?"Suoritettu":"Avoin"}
+          ⌄
+        
+
+        
+          ⭐ Valittu luettu kirja
+          ${chosen ? `
+            
+              
+                ${escapeHtml(chosen.title)}
+              
+              
+                Poista valinta
+              
+            
+          ` : 'Ei vielä valintaa'}
+        
+
+        
+          Vaihtoehtoiset luetut (${read.length})
+          ${rows(read,true) || 'Ei kirjoja'}
+        
+
+        
+          Vaihtoehtoiset lukemattomat (${unread.length})
+          ${rows(unread,false) || 'Ei kirjoja'}
+        
+
+        Haastekohdan muistiinpanot
+        ${escapeHtml(state.notes[i]||"")}
+
+        
+          + Lisää kirja tähän kohtaan
+        
+      
+    `;
+  }).join("");
+}
+
+function renderBooks() {
+  const q=$("bookSearch").value.toLowerCase();
+  const filter=$("bookFilter").value;
+
+  const books=state.books.filter(b=>
+    (filter==="all"||b.status===filter) &&
+    (b.title+" "+b.author).toLowerCase().includes(q)
+  );
+
+  $("bookList").innerHTML=books.map(b=>`
+    
+      
+        ${escapeHtml(b.title)}
+        ${
+          b.status==="done"?"Valmis":
+          b.status==="reading"?"Kesken":"Haluan lukea"
+        }
+      
+      ${escapeHtml(b.author)}
+      
+        Haastekohdat: ${b.challenges.join(", ")||"Ei valintoja"}
+      
+      
+        ${b.status!=="done"
+          ? `
+              Merkitse valmiiksi
+             `:""}
+        Muokkaa
+        Poista
+      
+    
+  `).join("") || 'Ei kirjoja.';
+}
+
+function openEditor(id=null,preset=null) {
+  editing=id;
+  const b=id?bookById(id):null;
+
+  $("editorTitle").textContent=b?"Muokkaa kirjaa":"Lisää kirja";
+  $("isbn").value=b?.isbn||"";
+  $("title").value=b?.title||"";
+  $("author").value=b?.author||"";
+  $("format").value=b?.format||"physical";
+  $("status").value=b?.status||"want";
+  $("date").value=b?.date||"";
+  $("notes").value=b?.notes||"";
+  $("isbnMessage").textContent="";
+
+  const chosen=new Set(b?.challenges||[]);
+  if(preset)chosen.add(preset);
+
+  $("checks").innerHTML=CHALLENGES.map((name,i)=>`
+    
+      
+      ${i+1}. ${escapeHtml(name)}
+    
+  `).join("");
+
+  $("editor").showModal();
+}
+
+$("bookForm").addEventListener("submit",e=>{
+  e.preventDefault();
+
+  const id=editing||"b_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+  const challenges=[...$("checks").querySelectorAll("input:checked")]
+    .map(x=>Number(x.value));
+
+  const book={
+    id,
+    isbn:$("isbn").value.trim(),
+    title:$("title").value.trim(),
+    author:$("author").value.trim(),
+    format:$("format").value,
+    status:$("status").value,
+    date:$("date").value,
+    notes:$("notes").value,
+    challenges
+  };
+
+  if(!book.title||!book.author)return;
+
+  const index=state.books.findIndex(b=>b.id===id);
+  if(index>=0)state.books[index]=book;
+  else state.books.push(book);
+
+  for(let i=1;i<=50;i++){
+    if(state.selected[i]===id &&
+       (book.status!=="done"||!challenges.includes(i))){
+      delete state.selected[i];
+    }
+  }
+
+  save();
+  $("editor").close();
+  render();
+});
+
+function validIsbn(raw) {
+  const x=raw.replace(/[\s-]/g,"").toUpperCase();
+
+  if(/^\d{13}$/.test(x))
+    return x.split("").reduce(
+      (sum,c,i)=>sum+Number(c)*(i%2?3:1),0
+    )%10===0;
+
+  if(/^\d{9}[\dX]$/.test(x))
+    return x.split("").reduce(
+      (sum,c,i)=>sum+(10-i)*(c==="X"?10:Number(c)),0
+    )%11===0;
+
+  return false;
+}
+
+async function getJson(url) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),10000);
+  try {
+    const response=await fetch(url,{
+      signal:controller.signal,
+      headers:{Accept:"application/json"}
+    });
+    if(!response.ok)throw Error("HTTP "+response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+$("isbnSearch").addEventListener("click",async()=>{
+  const isbn=$("isbn").value.replace(/[\s-]/g,"").toUpperCase();
+  const message=$("isbnMessage");
+  const button=$("isbnSearch");
+
+  if(!validIsbn(isbn)){
+    message.textContent="ISBN-numero ei ole kelvollinen.";
+    return;
+  }
+
+  button.disabled=true;
+  message.textContent="Haetaan kirjan tietoja...";
+
+  let found=null;
+
+  // 1. Finna: suomalaiset kirjastot ja kansallisbibliografia
+  try {
+    const params=new URLSearchParams({
+      lookfor:isbn,
+      limit:"10"
+    });
+    for(const field of ["title","authors","cleanIsbn","isbns"])
+      params.append("field[]",field);
+
+    const result=await getJson(
+      "https://api.finna.fi/v1/search?"+params.toString()
+    );
+
+    const records=(result.records||[]).filter(r=>
+      String(r.cleanIsbn||"").replace(/[^0-9X]/gi,"")===isbn ||
+      (r.isbns||[]).some(x=>
+        String(x).replace(/[^0-9X]/gi,"").includes(isbn)
+      )
+    );
+
+    const r=records.find(x=>x.title&&x.authors?.main) ||
+            records.find(x=>x.title);
+
+    if(r){
+      let author=String(r.authors?.main||"").trim();
+      author=author.replace(/^([^,]+),\s*(.+)$/,"$2 $1");
+      found={title:r.title,author};
+    }
+  } catch(e) {
+    console.warn("Finna-haku epäonnistui:",e);
+  }
+
+  // 2. Open Library: ISBN-tietue
+  if(!found?.title||!found?.author){
+    try {
+      const data=await getJson(
+        "https://openlibrary.org/isbn/"+isbn+".json"
+      );
+      let author="";
+
+      const key=data.authors?.[0]?.key;
+      if(key&&/^\/authors\/OL\d+A$/.test(key)){
+        try {
+          const a=await getJson("https://openlibrary.org"+key+".json");
+          author=a.name||"";
+        }catch(e){}
+      }
+
+      if(data.title && (!found||!found.author))
+        found={title:data.title,author};
+    } catch(e) {
+      console.warn("Open Library ISBN-haku epäonnistui:",e);
+    }
+  }
+
+  // 3. Open Library: laajempi ISBN-haku
+  if(!found?.title||!found?.author){
+    try {
+      const result=await getJson(
+        "https://openlibrary.org/search.json?isbn="+isbn+
+        "&fields=title,author_name,isbn&limit=5"
+      );
+      const b=(result.docs||[]).find(x=>
+        (x.isbn||[]).includes(isbn)
+      )||(result.docs||[])[0];
+
+      if(b?.title)
+        found={
+          title:b.title,
+          author:b.author_name?.join(", ")||found?.author||""
+        };
+    }catch(e){}
+  }
+
+  if(found?.title){
+    $("title").value=found.title;
+    if(found.author)$("author").value=found.author;
+    message.textContent=found.author
+      ?"Kirjan nimi ja kirjailija löytyivät. Tarkista tiedot."
+      :"Kirjan nimi löytyi. Täydennä kirjailija käsin.";
+  }else{
+    message.textContent=
+      "Tietoja ei löytynyt tai verkkohaku estyi. Lisää kirja käsin.";
+  }
+
+  button.disabled=false;
+});
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+
+  if(b.dataset.tab){
+    for(const tab of ["home","challenges","books"])
+      $(tab).classList.toggle("hidden",tab!==b.dataset.tab);
+
+    document.querySelectorAll("nav button").forEach(x=>
+      x.classList.toggle("active",x===b)
+    );
+  }
+
+  if(b.dataset.edit)openEditor(b.dataset.edit);
+  if(b.dataset.add)openEditor(null,Number(b.dataset.add));
+
+  if(b.dataset.done){
+    const book=bookById(b.dataset.done);
+    if(book){
+      book.status="done";
+      if(!book.date)book.date=new Date().toLocaleDateString("sv-SE");
+      save();render();
+    }
+  }
+
+  if(b.dataset.select){
+    const book=bookById(b.dataset.select);
+    const i=Number(b.dataset.item);
+    if(book?.status==="done"&&book.challenges.includes(i)){
+      state.selected[i]=book.id;
+      save();render();
+    }
+  }
+
+  if(b.dataset.clear){
+    delete state.selected[Number(b.dataset.clear)];
+    save();render();
+  }
+
+  if(b.dataset.delete){
+    if(!confirm("Poistetaanko kirja?"))return;
+    state.books=state.books.filter(x=>x.id!==b.dataset.delete);
+    for(const i of Object.keys(state.selected))
+      if(state.selected[i]===b.dataset.delete)
+        delete state.selected[i];
+    save();render();
+  }
+});
+
+$("challengeList").addEventListener("change",e=>{
+  if(e.target.dataset.note){
+    state.notes[e.target.dataset.note]=e.target.value;
+    save();
+  }
+});
+
+$("addBook").onclick=()=>openEditor();
+$("cancel").onclick=()=>$("editor").close();
+$("challengeSearch").oninput=renderChallenges;
+$("bookSearch").oninput=renderBooks;
+$("bookFilter").onchange=renderBooks;
+
+$("backup").onclick=()=>{
+  const blob=new Blob(
+    [JSON.stringify(state,null,2)],
+    {type:"application/json"}
+  );
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="helmet-2027-TESTI.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL
