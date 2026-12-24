@@ -163,6 +163,14 @@
       border-radius:20px;
       padding:4px 8px;
       font-size:.78rem;
+      white-space:nowrap;
+    }
+    .book-line {
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:10px;
+      flex-wrap:wrap;
     }
     dialog {
       width:min(560px,calc(100% - 20px));
@@ -246,6 +254,11 @@
           <option value="want">Haluan lukea</option>
           <option value="reading">Kesken</option>
           <option value="done">Luettu / kuunneltu</option>
+        </select>
+        <select id="bookSort">
+          <option value="status">Järjestys: tila</option>
+          <option value="title">Nimi A–Ö</option>
+          <option value="author">Kirjailija A–Ö</option>
         </select>
       </div>
       <div id="bookList"></div>
@@ -412,6 +425,27 @@
         b.challenges.includes(i) ? b : null;
     }
 
+    function assignBookToSingleChallenge(bookId, challengeNum) {
+      for (let i = 1; i <= 50; i++) {
+        if (state.selected[i] === bookId && i !== challengeNum) {
+          delete state.selected[i];
+        }
+      }
+      state.selected[challengeNum] = bookId;
+    }
+
+    function statusOrder(status) {
+      if (status === "reading") return 0;
+      if (status === "want") return 1;
+      return 2;
+    }
+
+    function statusText(status) {
+      if (status === "done") return "Valmis";
+      if (status === "reading") return "Kesken";
+      return "Haluan lukea";
+    }
+
     function render() {
       const completed = CHALLENGES.filter(
         (_,i)=>selectedBook(i+1)
@@ -456,7 +490,7 @@
               </div>
               ${readBooks
                 ? `<button type="button" class="small primary" data-select="${escapeHtml(b.id)}" data-item="${i}">Valitse</button>`
-                : `<button type="button" class="small primary" data-read-select="${escapeHtml(b.id)}" data-item="${i}">Luettu tähän haastekohtaan</button>`
+                : `<button type="button" class="small primary" data-read-select="${escapeHtml(b.id)}" data-item="${i}">Luettu</button>`
               }
             </div>
           `).join("");
@@ -507,26 +541,30 @@
     function renderBooks() {
       const q=$("bookSearch").value.toLowerCase();
       const filter=$("bookFilter").value;
+      const sort=$("bookSort").value;
 
-      const books=state.books.filter(b=>
-        (filter==="all"||b.status===filter) &&
-        (b.title+" "+b.author).toLowerCase().includes(q)
-      );
+      const books=state.books
+        .filter(b=>
+          (filter==="all"||b.status===filter) &&
+          (b.title+" "+b.author).toLowerCase().includes(q)
+        )
+        .sort((a,b)=>{
+          if(sort==="title") return a.title.localeCompare(b.title,"fi");
+          if(sort==="author") return a.author.localeCompare(b.author,"fi");
+          const diff = statusOrder(a.status) - statusOrder(b.status);
+          return diff || a.title.localeCompare(b.title,"fi");
+        });
 
       $("bookList").innerHTML=books.map(b=>`
         <div class="card">
-          <div class="row between">
-            <button type="button" class="link-title" data-edit="${escapeHtml(b.id)}">${escapeHtml(b.title)}</button>
-            <span class="pill">${
-              b.status==="done"?"Valmis":
-              b.status==="reading"?"Kesken":"Haluan lukea"
-            }</span>
+          <div class="book-line">
+            <div>
+              <button type="button" class="link-title" data-edit="${escapeHtml(b.id)}">${escapeHtml(b.title)}</button>
+              <span class="muted"> · ${escapeHtml(b.author)}</span>
+            </div>
+            <span class="pill">${statusText(b.status)}</span>
           </div>
-          <div class="muted">${escapeHtml(b.author)}</div>
-          <div class="muted" style="margin:6px 0">
-            Haastekohdat: ${b.challenges.join(", ")||"Ei valintoja"}
-          </div>
-          <div class="row">
+          <div class="row" style="margin-top:8px">
             ${b.status!=="done"
               ? `<button type="button" class="small primary" data-done="${escapeHtml(b.id)}">Merkitse valmiiksi</button>`:""}
             <button type="button" class="small" data-delete="${escapeHtml(b.id)}">Poista</button>
@@ -779,7 +817,7 @@
         if(book && book.challenges.includes(i)){
           book.status="done";
           if(!book.date)book.date=new Date().toLocaleDateString("sv-SE");
-          state.selected[i]=book.id;
+          assignBookToSingleChallenge(book.id, i);
           save();render();
         }
       }
@@ -788,7 +826,7 @@
         const book=bookById(b.dataset.select);
         const i=Number(b.dataset.item);
         if(book?.status==="done"&&book.challenges.includes(i)){
-          state.selected[i]=book.id;
+          assignBookToSingleChallenge(book.id, i);
           save();render();
         }
       }
@@ -820,6 +858,7 @@
     $("challengeSearch").oninput=renderChallenges;
     $("bookSearch").oninput=renderBooks;
     $("bookFilter").onchange=renderBooks;
+    $("bookSort").onchange=renderBooks;
 
     $("backup").onclick=()=>{
       const blob=new Blob(
