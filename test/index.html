@@ -1047,24 +1047,33 @@ $("restoreFile").onchange=async e=>{
 };
 
 render();
+
 (function () {
+  // Roolit, joista tiedetään, ettei kyse ole kirjailijasta.
+  // Mukana myös lyhenteet ja kirjastojen roolikoodit.
   const NOT_AUTHOR = [
-    "suomentaja", "kääntäjä", "kuvittaja", "kuvaaja", "toimittaja",
-    "lukija", "esipuhe", "jälkisanat", "translator", "illustrator",
-    "editor", "narrator", "reader"
+    "suom", "kään", "trl", "tran", "kuvit", "ill", "kuvaaj", "pht",
+    "toim", "edt", "ed.", "lukij", "nrt", "narr", "read", "esip",
+    "jälkis", "alkus", "esipuhe", "johd", "säv", "sov", "arr"
   ];
+
+  // Roolit, joista tiedetään, että kyse on kirjailijasta.
+  const AUTHOR_ROLES = ["kirjoittaja", "kirjailija", "author", "aut", "kirj."];
 
   function rolesOf(x) {
     const r = x && (x.role || x.roles);
-    if (Array.isArray(r)) return r.map(v => String(v).toLowerCase());
-    if (r) return [String(r).toLowerCase()];
+    if (Array.isArray(r)) return r.map(v => String(v).toLowerCase().trim());
+    if (r) return [String(r).toLowerCase().trim()];
     return [];
   }
 
-  // Ei-kirjailija = kaikki roolit ovat suomentaja, kuvittaja tms.
-  function isWriter(roles) {
-    if (!roles.length) return true;
-    return roles.some(r => !NOT_AUTHOR.some(n => r.includes(n)));
+  function hasAuthorRole(roles) {
+    return roles.some(r => AUTHOR_ROLES.some(a => r === a || r.startsWith(a)));
+  }
+
+  function hasOtherRole(roles) {
+    return roles.length > 0 &&
+      roles.every(r => NOT_AUTHOR.some(n => r.includes(n)));
   }
 
   function isCompany(name) {
@@ -1103,25 +1112,35 @@ render();
   }
 
   // Palauttaa vain varsinaisen kirjailijan: "Sukunimi, Etunimi".
+  // 1) Jos joku on merkitty kirjoittajaksi, käytetään vain heitä.
+  // 2) Muuten poistetaan suomentajat, kuvittajat yms. ja otetaan
+  //    vain ensimmäinen jäljelle jäänyt (pääkirjailija on listan ensimmäinen).
   function pickAuthor(record) {
     const a = record.authors || {};
+    const groups = [
+      entries(a.primary),
+      entries(record.nonPresenterAuthors),
+      entries(a.secondary)
+    ];
 
-    // 1. Pääasialliset tekijät
-    let list = entries(a.primary).filter(e => !isCompany(e.name) && isWriter(e.roles));
+    for (const group of groups) {
+      const people = group.filter(e => !isCompany(e.name));
+      if (!people.length) continue;
 
-    // 2. Toissijaiset, vain jos rooli on selvästi kirjoittaja
-    if (!list.length) {
-      list = entries(a.secondary).filter(e =>
-        e.roles.length && !isCompany(e.name) && isWriter(e.roles));
+      const writers = people.filter(e => hasAuthorRole(e.roles));
+      if (writers.length) {
+        return uniqueNames(writers);
+      }
+
+      const others = people.filter(e => !hasOtherRole(e.roles));
+      if (others.length) {
+        return uniqueNames(others.slice(0, 1));
+      }
     }
+    return "";
+  }
 
-    // 3. Varavaihtoehto: ensimmäinen henkilö, ei yhteisöjä
-    if (!list.length) {
-      list = entries(record.nonPresenterAuthors)
-        .filter(e => !isCompany(e.name) && isWriter(e.roles))
-        .slice(0, 1);
-    }
-
+  function uniqueNames(list) {
     const names = [];
     for (const e of list) {
       const n = cleanName(e.name);
