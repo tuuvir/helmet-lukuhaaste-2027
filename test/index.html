@@ -1047,9 +1047,6 @@ $("restoreFile").onchange=async e=>{
 };
 
 render();
-  // ===== ISBN-HAKU: kirjailijan poiminta =====
-// Liitä tämä aivan viimeiseksi, ennen </script>-riviä.
-// Tämä korvaa aiemman ISBN-haun automaattisesti.
 (function () {
   const NOT_AUTHOR = [
     "suomentaja", "kääntäjä", "kuvittaja", "kuvaaja", "toimittaja",
@@ -1230,7 +1227,6 @@ render();
     btn.disabled = false;
   };
 })();
-// ===== ISBN-HAKU LOPPUU =====
 
 </script>
 </body>
