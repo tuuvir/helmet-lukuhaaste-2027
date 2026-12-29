@@ -1047,206 +1047,28 @@ $("restoreFile").onchange=async e=>{
 };
 
 render();
-
 (function () {
-  // Roolit, joista tiedetään, ettei kyse ole kirjailijasta.
-  // Mukana myös lyhenteet ja kirjastojen roolikoodit.
-  const NOT_AUTHOR = [
-    "suom", "kään", "trl", "tran", "kuvit", "ill", "kuvaaj", "pht",
-    "toim", "edt", "ed.", "lukij", "nrt", "narr", "read", "esip",
-    "jälkis", "alkus", "esipuhe", "johd", "säv", "sov", "arr"
-  ];
-
-  // Roolit, joista tiedetään, että kyse on kirjailijasta.
-  const AUTHOR_ROLES = ["kirjoittaja", "kirjailija", "author", "aut", "kirj."];
-
-  function rolesOf(x) {
-    const r = x && (x.role || x.roles);
-    if (Array.isArray(r)) return r.map(v => String(v).toLowerCase().trim());
-    if (r) return [String(r).toLowerCase().trim()];
-    return [];
+  // Poistetaan mahdollinen aiempi nimihaku, jos se on vielä tiedostossa.
+  const oldInput = document.getElementById("nameSearchInput");
+  if (oldInput && oldInput.parentElement && oldInput.parentElement.parentElement) {
+    oldInput.parentElement.parentElement.remove();
   }
 
-  function hasAuthorRole(roles) {
-    return roles.some(r => AUTHOR_ROLES.some(a => r === a || r.startsWith(a)));
-  }
-
-  function hasOtherRole(roles) {
-    return roles.length > 0 &&
-      roles.every(r => NOT_AUTHOR.some(n => r.includes(n)));
-  }
-
-  function isCompany(name) {
-    return /\(\s*(yhtiö|yhteisö|company|corporate)/i.test(name);
-  }
-
-  // Finna palauttaa tekijät joko objektina (nimi on avain)
-  // tai taulukkona. Tämä käsittelee molemmat.
-  function entries(group) {
-    const out = [];
-    if (!group) return out;
-    if (Array.isArray(group)) {
-      for (const g of group) {
-        if (typeof g === "string") out.push({ name: g, roles: [] });
-        else if (g && g.name) out.push({ name: g.name, roles: rolesOf(g) });
+  // Piilotetaan ISBN-haku lomakkeesta. Kenttä jää piiloon, koska
+  // muu sovellus lukee sen arvon tallennettaessa.
+  const isbnInput = $("isbn");
+  if (isbnInput) {
+    const isbnRow = isbnInput.parentElement;
+    if (isbnRow) {
+      if (isbnRow.previousElementSibling) {
+        isbnRow.previousElementSibling.style.display = "none";
       }
-    } else if (typeof group === "object") {
-      for (const key of Object.keys(group)) {
-        out.push({ name: key, roles: rolesOf(group[key]) });
-      }
+      isbnRow.style.display = "none";
     }
-    return out;
   }
+  const isbnMessage = $("isbnMessage");
+  if (isbnMessage) isbnMessage.style.display = "none";
 
-  function cleanName(name) {
-    return String(name || "")
-      .replace(/,?\s*\d{4}\s*-\s*\d{0,4}\.?\s*$/, "")
-      .replace(/[,\s]+$/, "")
-      .trim();
-  }
-
-  function cleanTitle(title) {
-    return String(title || "").split(" / ")[0]
-      .replace(/\s*[\/:;,]\s*$/, "")
-      .trim();
-  }
-
-  // Palauttaa vain varsinaisen kirjailijan: "Sukunimi, Etunimi".
-  // 1) Jos joku on merkitty kirjoittajaksi, käytetään vain heitä.
-  // 2) Muuten poistetaan suomentajat, kuvittajat yms. ja otetaan
-  //    vain ensimmäinen jäljelle jäänyt (pääkirjailija on listan ensimmäinen).
-  function pickAuthor(record) {
-    const a = record.authors || {};
-    const groups = [
-      entries(a.primary),
-      entries(record.nonPresenterAuthors),
-      entries(a.secondary)
-    ];
-
-    for (const group of groups) {
-      const people = group.filter(e => !isCompany(e.name));
-      if (!people.length) continue;
-
-      const writers = people.filter(e => hasAuthorRole(e.roles));
-      if (writers.length) {
-        return uniqueNames(writers);
-      }
-
-      const others = people.filter(e => !hasOtherRole(e.roles));
-      if (others.length) {
-        return uniqueNames(others.slice(0, 1));
-      }
-    }
-    return "";
-  }
-
-  function uniqueNames(list) {
-    const names = [];
-    for (const e of list) {
-      const n = cleanName(e.name);
-      if (n && !names.includes(n)) names.push(n);
-    }
-    return names.join("; ");
-  }
-
-  async function fromFinna(isbn) {
-    const p = new URLSearchParams({ lookfor: isbn, limit: "20" });
-    for (const f of ["title", "authors", "nonPresenterAuthors", "cleanIsbn", "isbns"]) {
-      p.append("field[]", f);
-    }
-    const data = await getJson("https://api.finna.fi/v1/search?" + p.toString());
-
-    const matches = (data.records || []).filter(r => {
-      const nums = [r.cleanIsbn].concat(Array.isArray(r.isbns) ? r.isbns : []);
-      return nums.some(n =>
-        String(n || "").replace(/[^0-9X]/gi, "").toUpperCase() === isbn);
-    });
-
-    let title = "";
-    let author = "";
-    for (const r of matches) {
-      if (!title && r.title) title = cleanTitle(r.title);
-      if (!author) author = pickAuthor(r);
-      if (title && author) break;
-    }
-    return { title, author };
-  }
-
-  async function fromOpenLibrary(isbn) {
-    let title = "";
-    let author = "";
-
-    try {
-      const d = await getJson("https://openlibrary.org/isbn/" + encodeURIComponent(isbn) + ".json");
-      title = d.title || "";
-      const names = [];
-      for (const ref of d.authors || []) {
-        const key = typeof ref === "string" ? ref : ref.key;
-        if (key && /^\/authors\/OL\d+A$/.test(key)) {
-          try {
-            const ad = await getJson("https://openlibrary.org" + key + ".json");
-            if (ad.name) names.push(cleanName(ad.name));
-          } catch (e) {}
-        }
-      }
-      author = names.join("; ");
-    } catch (e) {}
-
-    if (!title || !author) {
-      try {
-        const q = new URLSearchParams({
-          isbn: isbn,
-          fields: "title,author_name,isbn",
-          limit: "10"
-        });
-        const d = await getJson("https://openlibrary.org/search.json?" + q.toString());
-        const b = (d.docs || []).find(x => (x.isbn || []).includes(isbn));
-        if (b) {
-          title = title || b.title || "";
-          author = author || (b.author_name || []).slice(0, 1).map(cleanName).join("");
-        }
-      } catch (e) {}
-    }
-    return { title, author };
-  }
-
-  $("isbnSearch").onclick = async () => {
-    const isbn = $("isbn").value.replace(/[\s-]/g, "").toUpperCase();
-    const msg = $("isbnMessage");
-    const btn = $("isbnSearch");
-
-    if (!validIsbn(isbn)) {
-      msg.textContent = "ISBN-numero ei ole kelvollinen.";
-      return;
-    }
-
-    btn.disabled = true;
-    msg.textContent = "Haetaan kirjan tietoja...";
-
-    let found = { title: "", author: "" };
-    try { found = await fromFinna(isbn); } catch (e) {}
-
-    if (!found.title || !found.author) {
-      try {
-        const ol = await fromOpenLibrary(isbn);
-        found.title = found.title || ol.title;
-        found.author = found.author || ol.author;
-      } catch (e) {}
-    }
-
-    if (found.title) {
-      $("title").value = found.title;
-      if (found.author) $("author").value = found.author;
-      msg.textContent = found.author
-        ? "Kirjan nimi ja kirjailija löytyivät. Tarkista tiedot."
-        : "Kirjan nimi löytyi, mutta kirjailijaa ei. Täydennä käsin.";
-    } else {
-      msg.textContent = "Tietoja ei löytynyt tai verkkohaku estyi. Lisää kirja käsin.";
-    }
-    btn.disabled = false;
-  };
-})();
-(function () {
   // Roolit, joista tiedetään, ettei kyse ole kirjailijasta.
   const NOT_AUTHOR = [
     "suom", "kään", "trl", "tran", "kuvit", "ill", "kuvaaj", "pht",
@@ -1323,47 +1145,25 @@ render();
     return "";
   }
 
-  function digits(s) {
-    return String(s || "").replace(/[^0-9X]/gi, "").toUpperCase();
-  }
-  function pickIsbn(record) {
-    const all = [record.cleanIsbn]
-      .concat(Array.isArray(record.isbns) ? record.isbns : [])
-      .map(digits)
-      .filter(Boolean);
-    return all.find(n => n.length === 13 && validIsbn(n)) ||
-           all.find(n => validIsbn(n)) || "";
-  }
-  function formatLabel(record) {
-    const f = Array.isArray(record.formats) ? record.formats : [];
-    const last = f[f.length - 1];
-    return last && last.translated ? String(last.translated) : "";
-  }
   // Jättää pois lehtiartikkelit ja kirjan osat (esim. arvostelut).
   function isSection(record) {
     const f = Array.isArray(record.formats) ? record.formats : [];
     return f.some(x => /section/i.test(String((x && x.value) || "")));
   }
 
+  // Yksi rivi per kirja: sama nimi ja kirjailija yhdistyvät
+  // riippumatta painoksesta tai formaatista.
   function parseResults(records) {
     const seen = new Map();
     for (const r of records || []) {
       if (!r || !r.title || isSection(r)) continue;
-      const item = {
-        title: cleanTitle(r.title),
-        author: pickAuthor(r),
-        isbn: pickIsbn(r),
-        year: r.year ? String(r.year) : "",
-        format: formatLabel(r)
-      };
-      if (!item.title) continue;
-      const key = (item.title + "|" + item.author + "|" + item.format).toLowerCase();
-      const prev = seen.get(key);
-      if (!prev || (!prev.isbn && item.isbn)) seen.set(key, item);
+      const title = cleanTitle(r.title);
+      if (!title) continue;
+      const author = pickAuthor(r);
+      const key = (title + "|" + author).toLowerCase();
+      if (!seen.has(key)) seen.set(key, { title: title, author: author });
     }
-    const list = Array.from(seen.values());
-    list.sort((a, b) => (b.isbn ? 1 : 0) - (a.isbn ? 1 : 0));
-    return list.slice(0, 12);
+    return Array.from(seen.values()).slice(0, 12);
   }
 
   // ----- Käyttöliittymä -----
@@ -1409,8 +1209,6 @@ render();
   function pick(item) {
     $("title").value = item.title;
     if (item.author) $("author").value = item.author;
-    if (item.isbn) $("isbn").value = item.isbn;
-    $("isbnMessage").textContent = "";
     status.textContent = item.author
       ? "Valittu: " + item.title + ". Tarkista tiedot."
       : "Valittu: " + item.title + ". Kirjailijaa ei löytynyt, täydennä käsin.";
@@ -1433,8 +1231,7 @@ render();
       const strong = document.createElement("strong");
       strong.textContent = item.title;
       const small = document.createElement("small");
-      small.textContent = [item.author || "Tekijä tuntematon", item.year, item.format]
-        .filter(Boolean).join(" · ");
+      small.textContent = item.author || "Tekijä tuntematon";
       info.appendChild(strong);
       info.appendChild(small);
 
@@ -1460,8 +1257,8 @@ render();
     status.textContent = "Haetaan...";
     list.textContent = "";
     try {
-      const p = new URLSearchParams({ lookfor: q, type: "AllFields", limit: "40" });
-      for (const f of ["title", "authors", "nonPresenterAuthors", "cleanIsbn", "isbns", "year", "formats"]) {
+      const p = new URLSearchParams({ lookfor: q, type: "AllFields", limit: "60" });
+      for (const f of ["title", "authors", "nonPresenterAuthors", "formats"]) {
         p.append("field[]", f);
       }
       const data = await getJson("https://api.finna.fi/v1/search?" + p.toString());
