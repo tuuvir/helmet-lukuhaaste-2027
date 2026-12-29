@@ -947,6 +947,180 @@
     };
 
     render();
+ // HELMET 2027: KIRJAVAIHTOEHDOT JA SUODATTIMET
+
+(function () {
+  const style = document.createElement("style");
+
+  style.textContent = `
+    .challenge-filters {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 12px 0;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .challenge-filters button {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .challenge-filters button.active {
+      background: var(--green, #2c5244);
+      color: white;
+    }
+
+    .challenge-summary-info {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted, #5e6661);
+      font-size: 0.78rem;
+      font-weight: 400;
+    }
+
+    .challenge-summary-info.empty {
+      opacity: 0.7;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  let activeChallengeFilter = "all";
+
+  const filters = document.createElement("div");
+  filters.className = "challenge-filters";
+
+  const filterOptions = [
+    ["all", "Kaikki 50"],
+    ["empty", "Ei ehdokkaita"],
+    ["options", "Ehdokkaita löytyy"],
+    ["done", "Suoritetut"]
+  ];
+
+  filterOptions.forEach(([value, label]) => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = label;
+    button.dataset.filter = value;
+
+    if (value === "all") {
+      button.classList.add("active");
+    }
+
+    button.addEventListener("click", () => {
+      activeChallengeFilter = value;
+
+      filters.querySelectorAll("button").forEach(b => {
+        b.classList.toggle(
+          "active",
+          b.dataset.filter === value
+        );
+      });
+
+      renderChallenges();
+    });
+
+    filters.appendChild(button);
+  });
+
+  const search = document.getElementById("challengeSearch");
+
+  if (search) {
+    search.insertAdjacentElement("afterend", filters);
+  }
+
+  // Säilytetään alkuperäinen haastekorttien renderöinti.
+  const originalRenderChallenges = renderChallenges;
+
+  renderChallenges = function () {
+    originalRenderChallenges();
+
+    const cards = document.querySelectorAll(
+      "#challengeList details.challenge"
+    );
+
+    cards.forEach(card => {
+      const summary = card.querySelector("summary");
+      if (!summary) return;
+
+      const nameElement = summary.querySelector(".name");
+      if (!nameElement) return;
+
+      const match = nameElement.textContent.match(/^\s*(\d+)\./);
+      if (!match) return;
+
+      const number = Number(match[1]);
+
+      const matchingBooks = state.books.filter(book =>
+        Array.isArray(book.challenges) &&
+        book.challenges.includes(number)
+      );
+
+      const selected = selectedBook(number);
+
+      const alternatives = matchingBooks.filter(book =>
+        !selected || book.id !== selected.id
+      );
+
+      const readAlternatives = alternatives.filter(book =>
+        book.status === "done"
+      );
+
+      const count = alternatives.length;
+
+      const info = document.createElement("span");
+      info.className = "challenge-summary-info";
+
+      if (count === 0) {
+        info.textContent = selected
+          ? "Ei muita vaihtoehtoja"
+          : "Ei kirjaehdokkaita";
+
+        info.classList.add("empty");
+      } else {
+        const countText = count === 1
+          ? "1 vaihtoehto"
+          : count + " vaihtoehtoa";
+
+        const readText = readAlternatives.length > 0
+          ? " · " + readAlternatives.length + " luettu"
+          : "";
+
+        info.textContent = "📚 " + countText + readText;
+      }
+
+      nameElement.appendChild(info);
+
+      const completed = Boolean(selected);
+
+      let visible = true;
+
+      if (activeChallengeFilter === "empty") {
+        visible = !completed && count === 0;
+      }
+
+      if (activeChallengeFilter === "options") {
+        visible = count > 0;
+      }
+
+      if (activeChallengeFilter === "done") {
+        visible = completed;
+      }
+
+      card.hidden = !visible;
+    });
+  };
+
+  // Päivitetään näkymä heti.
+  renderChallenges();
+})();
+
   </script>
 </body>
 </html>
