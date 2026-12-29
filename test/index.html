@@ -1,960 +1,1033 @@
 <!DOCTYPE html>
 <html lang="fi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Helmet 2027 | Testiversio</title>
-<style>
-:root {
-  --bg:#f7f4ee;
-  --card:#fffdf9;
-  --ink:#1e2220;
-  --muted:#5e6661;
-  --green:#2c5244;
-  --soft:#e3ece7;
-  --line:#dfd8ca;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  color:var(--ink);
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:var(--bg);
-  padding-bottom:95px;
-  line-height:1.45;
-}
-header {
-  position:sticky;
-  top:0;
-  z-index:5;
-  background:var(--bg);
-  border-bottom:1px solid var(--line);
-  padding:12px;
-}
-h1 {font-size:1.1rem;margin:0}
-h2 {font-size:1rem;margin:0 0 10px}
-h3 {font-size:.9rem;margin:10px 0 5px;color:var(--muted)}
-main {max-width:760px;margin:auto;padding:14px}
-.card,details.challenge {
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:14px;
-  margin-bottom:12px;
-}
-.muted {color:var(--muted);font-size:.85rem}
-.test {
-  background:#fff0ce;
-  padding:9px;
-  border-radius:9px;
-  margin-bottom:12px;
-  color:#694500;
-}
-.row {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.between {justify-content:space-between}
-.toolbar {display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.toolbar input {flex:1 1 160px}
-.toolbar select {width:auto}
-button,input,select,textarea {font:inherit}
-button {
-  border:1px solid var(--line);
-  background:var(--card);
-  border-radius:9px;
-  padding:9px 11px;
-  color:var(--ink);
-  cursor:pointer;
-}
-button.primary,.active {
-  background:var(--green)!important;
-  color:white!important;
-}
-button.small {padding:6px 9px;font-size:.82rem}
-button:disabled {opacity:.5}
-input,select,textarea {
-  width:100%;
-  min-width:0;
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:10px;
-  background:white;
-  color:var(--ink);
-}
-textarea {resize:vertical}
-.hidden {display:none!important}
-.bar {
-  height:10px;
-  border-radius:20px;
-  background:#efeae0;
-  overflow:hidden;
-  margin:10px 0;
-}
-.bar div {height:100%;background:var(--green)}
-.stats {display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stat {
-  background:#efeae0;
-  text-align:center;
-  padding:12px;
-  border-radius:9px;
-}
-.stat strong {
-  display:block;
-  font-size:1.3rem;
-  color:var(--green);
-}
-nav {
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  background:var(--card);
-  border-top:1px solid var(--line);
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:6px;
-  padding:7px 8px calc(7px + env(safe-area-inset-bottom));
-  z-index:8;
-}
-nav button {font-size:.8rem;padding:10px 3px}
-.challenge summary {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 86px 18px;
-  gap:8px;
-  align-items:start;
-  list-style:none;
-  cursor:pointer;
-}
-.challenge summary::-webkit-details-marker {display:none}
-.challenge .name {font-weight:600;font-size:.95rem}
-.challenge .status {
-  background:var(--soft);
-  color:var(--green);
-  border-radius:20px;
-  padding:4px;
-  text-align:center;
-  font-size:.73rem;
-  font-weight:600;
-}
-.challenge.done {border-color:var(--green)}
-.challenge.done .status {
-  background:var(--green);
-  color:white;
-}
-.arrow {color:var(--green);text-align:center}
-.challenge[open] .arrow {transform:rotate(180deg)}
-.summary-info {
-  display:block;
-  font-weight:400;
-  font-size:.78rem;
-  color:var(--muted);
-  margin-top:7px;
-}
-.entry {
-  background:#efeae0;
-  border-radius:9px;
-  padding:9px;
-  margin:6px 0;
-  display:flex;
-  gap:8px;
-  align-items:center;
-}
-.entry .info {flex:1;min-width:0}
-.entry small {display:block;color:var(--muted)}
-.link-title {
-  background:none;
-  border:0;
-  padding:0;
-  text-decoration:underline;
-  text-align:left;
-  font-weight:700;
-}
-.section {margin:12px 0}
-.pill {
-  background:var(--soft);
-  color:var(--green);
-  border-radius:20px;
-  padding:4px 8px;
-  font-size:.78rem;
-  white-space:nowrap;
-}
-.filters {
-  display:flex;
-  gap:7px;
-  overflow-x:auto;
-  padding:10px 0;
-}
-.filters button {
-  white-space:nowrap;
-  flex:none;
-  font-size:.8rem;
-  border-radius:20px;
-}
-.book-line {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-}
-.book-line>div {min-width:0}
-dialog {
-  width:min(560px,calc(100% - 20px));
-  max-height:90dvh;
-  overflow:auto;
-  border:1px solid var(--line);
-  border-radius:15px;
-  background:var(--card);
-  padding:16px;
-}
-dialog::backdrop {background:#0007}
-label.field {
-  display:block;
-  font-size:.85rem;
-  font-weight:600;
-  margin:12px 0 4px;
-}
-.checks {
-  max-height:210px;
-  overflow:auto;
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:8px;
-}
-.checks label {display:flex;gap:8px;margin:7px 0;font-size:.84rem}
-.checks input {width:auto}
-.warning {
-  background:#fff0ce;
-  padding:10px;
-  border-radius:9px;
-  margin-bottom:12px;
-}
-.toast {
-  position:fixed;
-  bottom:83px;
-  left:50%;
-  transform:translateX(-50%);
-  background:var(--green);
-  color:white;
-  padding:10px 16px;
-  border-radius:10px;
-  z-index:15;
-  white-space:nowrap;
-  box-shadow:0 4px 14px #0003;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Helmet 2027" />
+  <title>Helmet 2027 TESTI</title>
+  <style>
+    :root {
+      --bg:#f7f4ee;
+      --card:#fffdf9;
+      --ink:#1e2220;
+      --muted:#5e6661;
+      --green:#2c5244;
+      --soft:#e3ece7;
+      --amber-bg:#fff0ce;
+      --amber-ink:#694500;
+      --line:#dfd8ca;
+    }
+    * {box-sizing:border-box}
+    body {
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      padding-bottom:90px;
+      line-height:1.45;
+    }
+    header {
+      position:sticky;
+      top:0;
+      z-index:5;
+      background:var(--bg);
+      border-bottom:1px solid var(--line);
+      padding:12px 16px;
+    }
+    h1 {font-size:1.2rem;margin:0}
+    h2 {font-size:1.05rem;margin:0 0 10px}
+    h3 {font-size:.9rem;margin:12px 0 6px}
+    main {max-width:760px;margin:auto;padding:14px}
+    .card,details.challenge {
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      margin-bottom:12px;
+    }
+    .muted {color:var(--muted);font-size:.85rem}
+    .row {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .between {justify-content:space-between;flex-wrap:nowrap}
+    button,input,select,textarea {font:inherit}
+    button {
+      border:1px solid var(--line);
+      border-radius:9px;
+      padding:9px 11px;
+      background:var(--card);
+      color:var(--ink);
+      cursor:pointer;
+    }
+    button.primary {background:var(--green);color:white}
+    button.small {padding:6px 9px;font-size:.82rem}
+    button:disabled {opacity:.5}
+    .link-title {
+      background:none;
+      border:none;
+      padding:0;
+      font-weight:700;
+      color:var(--ink);
+      text-align:left;
+      text-decoration:underline;
+      text-decoration-color:rgba(30,34,32,.3);
+    }
+    input,select,textarea {
+      width:100%;
+      min-width:0;
+      padding:10px;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:white;
+      color:var(--ink);
+    }
+    textarea {resize:vertical}
+    label.field {
+      display:block;
+      font-size:.85rem;
+      font-weight:600;
+      margin:12px 0 4px;
+    }
+    .toolbar {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .toolbar input {flex:1 1 170px}
+    .toolbar select {width:auto}
+    .stats {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .stat {background:#efeae0;padding:12px;text-align:center;border-radius:10px}
+    .stat strong {display:block;color:var(--green);font-size:1.3rem}
+    .bar {height:10px;background:#efeae0;border-radius:20px;overflow:hidden;margin:10px 0}
+    .bar div {height:100%;background:var(--green);width:0}
+    nav {
+      position:fixed;
+      bottom:0;
+      left:0;
+      right:0;
+      background:var(--card);
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:5px;
+      padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+      border-top:1px solid var(--line);
+    }
+    nav button {font-size:.8rem;padding:10px 4px}
+    nav button.active {background:var(--green);color:white}
+    .hidden {display:none!important}
+    .challenge summary {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 86px 18px;
+      gap:8px;
+      align-items:start;
+      cursor:pointer;
+      list-style:none;
+    }
+    .challenge summary::-webkit-details-marker {display:none}
+    .challenge summary::marker {content:""}
+    .challenge .name {font-weight:600;font-size:.95rem}
+    .challenge .status {
+      background:var(--soft);
+      color:var(--green);
+      border-radius:20px;
+      padding:4px;
+      text-align:center;
+      font-size:.72rem;
+      font-weight:600;
+    }
+    .challenge.done .status {
+      background:var(--green);
+      color:#fff;
+    }
+    .arrow {text-align:center;color:var(--green)}
+    .challenge[open] .arrow {transform:rotate(180deg)}
+    .challenge.done {border-color:#2c5244}
+    .entry {
+      background:#efeae0;
+      border-radius:9px;
+      padding:9px;
+      margin:6px 0;
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .entry .info {flex:1;min-width:0}
+    .entry small {display:block;color:var(--muted)}
+    .section {margin:12px 0}
+    .section h3 {color:var(--muted)}
+    .pill {
+      background:var(--soft);
+      color:var(--green);
+      border-radius:20px;
+      padding:4px 8px;
+      font-size:.78rem;
+      font-weight:600;
+      white-space:nowrap;
+      flex-shrink:0;
+    }
+    .pill.status-reading {
+      background:var(--amber-bg);
+      color:var(--amber-ink);
+    }
+    .pill.status-done {
+      background:var(--green);
+      color:#fff;
+    }
+    .book-line {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+    }
+    .book-line .meta {
+      flex:1;
+      min-width:0;
+    }
+    dialog {
+      width:min(560px,calc(100% - 20px));
+      max-height:90dvh;
+      overflow:auto;
+      border:1px solid var(--line);
+      border-radius:15px;
+      padding:16px;
+      background:var(--card);
+    }
+    dialog::backdrop {background:#0007}
+    .checks {
+      max-height:210px;
+      overflow:auto;
+      border:1px solid var(--line);
+      padding:8px;
+      border-radius:9px;
+    }
+    .checks label {display:flex;gap:8px;margin:7px 0;font-size:.84rem}
+    .checks input {width:auto}
+    .warning {
+      background:var(--amber-bg);
+      color:var(--amber-ink);
+      padding:10px;
+      border-radius:9px;
+      margin-bottom:12px;
+    }
+  </style>
 </head>
 <body>
-<header>
-  <div class="row between">
-    <h1>📚 Helmet-lukuhaaste 2027</h1>
-    <span class="pill">TESTIVERSIO</span>
-  </div>
-</header>
-<main>
-  <div id="warning" class="warning hidden" role="alert"></div>
-  <div class="test">🧪 TESTIVERSIO – erilliset testikirjat</div>
-
-  <section id="home">
-    <div class="card">
-      <h2>Haasteen eteneminen</h2>
-      <div class="row between">
-        <strong id="progress">0/50</strong>
-        <span id="percent">0 %</span>
-      </div>
-      <div class="bar"><div id="bar"></div></div>
-      <div class="stats">
-        <div class="stat"><strong id="readingCount">0</strong>Kesken</div>
-        <div class="stat"><strong id="wantCount">0</strong>Lukulistalla</div>
-      </div>
+  <header>
+    <div class="row between">
+      <h1>📚 Helmet-lukuhaaste 2027</h1>
     </div>
-    <div class="card">
-      <h2>Varmuuskopiointi</h2>
-      <p class="muted">Testiversion tiedot ovat erillään oikeasta lukulistastasi.</p>
+  </header>
+
+  <main>
+    <div id="warning" class="warning hidden"></div>
+
+    <section id="home">
+      <div class="card">
+        <h2>Haasteen eteneminen</h2>
+        <div class="row between">
+          <strong id="progress">0/50</strong>
+          <span id="percent" class="muted">0 %</span>
+        </div>
+        <div class="bar"><div id="bar"></div></div>
+        <div class="stats">
+          <div class="stat"><strong id="readingCount">0</strong><span class="muted">Kesken</span></div>
+          <div class="stat"><strong id="wantCount">0</strong><span class="muted">Lukulistalla</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Varmuuskopiointi</h2>
+        <p class="muted">Tiedot tallentuvat selaimeesi. Ota JSON-varmuuskopio talteen säännöllisesti.</p>
+        <div id="lastBackup" class="muted" style="margin-bottom:10px"></div>
+        <div class="row">
+          <button id="backup" type="button">Varmuuskopioi JSON</button>
+          <button id="restoreBtn" type="button">Palauta JSON</button>
+          <input id="restoreFile" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+    </section>
+
+    <section id="challenges" class="hidden">
+      <div class="toolbar">
+        <input id="challengeSearch" type="search" placeholder="Hae haastekohtaa..." />
+      </div>
+      <div id="challengeList"></div>
+    </section>
+
+    <section id="books" class="hidden">
+      <div class="row" style="margin-bottom:10px">
+        <button id="addBook" type="button" class="primary">+ Lisää kirja</button>
+      </div>
+      <div class="toolbar">
+        <input id="bookSearch" type="search" placeholder="Hae kirjaa tai kirjailijaa..." />
+        <select id="bookFilter">
+          <option value="all">Kaikki</option>
+          <option value="want">Haluan lukea</option>
+          <option value="reading">Kesken</option>
+          <option value="done">Luettu / kuunneltu</option>
+        </select>
+        <select id="bookSort">
+          <option value="status">Järjestys: tila</option>
+          <option value="title">Nimi A–Ö</option>
+          <option value="author">Kirjailija A–Ö</option>
+        </select>
+      </div>
+      <div id="bookList"></div>
+    </section>
+  </main>
+
+  <nav>
+    <button type="button" data-tab="home" class="active">Etusivu</button>
+    <button type="button" data-tab="challenges">Haastekohdat</button>
+    <button type="button" data-tab="books">Oma kirjalista</button>
+  </nav>
+
+  <dialog id="editor">
+    <form id="bookForm">
+      <h2 id="editorTitle">Lisää kirja</h2>
+
+      <label class="field" for="isbn">ISBN</label>
       <div class="row">
-        <button id="backup">Varmuuskopioi JSON</button>
-        <button id="restoreBtn">Palauta JSON</button>
-        <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+        <input id="isbn" type="text" placeholder="esim. 978-951-..." style="flex:1" />
+        <button id="isbnSearch" type="button">Hae</button>
       </div>
-    </div>
-  </section>
+      <div id="isbnMessage" class="muted" style="margin-top:4px"></div>
 
-  <section id="challenges" class="hidden">
-    <input id="challengeSearch" type="search" placeholder="Hae haastekohtaa...">
-    <div class="filters" id="filters">
-      <button data-filter="all" class="active">Kaikki 50</button>
-      <button data-filter="empty">Ei ehdokkaita</button>
-      <button data-filter="options">Ehdokkaita löytyy</button>
-      <button data-filter="done">Suoritetut</button>
-    </div>
-    <div id="challengeList"></div>
-  </section>
+      <label class="field" for="title">Kirjan nimi</label>
+      <input id="title" type="text" required />
 
-  <section id="books" class="hidden">
-    <button id="addBook" class="primary">+ Lisää kirja</button>
-    <div class="toolbar">
-      <input id="bookSearch" type="search" placeholder="Hae kirjaa tai kirjailijaa...">
-      <select id="bookFilter">
-        <option value="all">Kaikki</option>
+      <label class="field" for="author">Kirjailija</label>
+      <input id="author" type="text" required />
+
+      <label class="field" for="format">Lukutapa</label>
+      <select id="format">
+        <option value="physical">Fyysinen kirja</option>
+        <option value="ebook">E-kirja</option>
+        <option value="audiobook">Äänikirja</option>
+      </select>
+
+      <label class="field" for="status">Tila</label>
+      <select id="status">
         <option value="want">Haluan lukea</option>
         <option value="reading">Kesken</option>
         <option value="done">Luettu / kuunneltu</option>
       </select>
-      <select id="bookSort">
-        <option value="status">Järjestys: tila</option>
-        <option value="title">Nimi A–Ö</option>
-        <option value="author">Kirjailija A–Ö</option>
-      </select>
-    </div>
-    <div id="bookList"></div>
-  </section>
-</main>
 
-<nav>
-  <button data-tab="home" class="active">Etusivu</button>
-  <button data-tab="challenges">Haastekohdat</button>
-  <button data-tab="books">Oma kirjalista</button>
-</nav>
-<div id="toast" class="toast hidden" role="status"></div>
+      <label class="field" for="date">Valmistumispäivä</label>
+      <input id="date" type="date" />
 
-<dialog id="editor">
-  <form id="bookForm">
-    <h2 id="editorTitle">Lisää kirja</h2>
-    <label class="field">ISBN</label>
-    <div class="row">
-      <input id="isbn" style="flex:1" placeholder="ISBN-10 tai ISBN-13">
-      <button type="button" id="isbnSearch">Hae</button>
-    </div>
-    <p id="isbnMessage" class="muted" role="status"></p>
+      <label class="field" for="notes">Muistiinpanot</label>
+      <textarea id="notes" rows="3"></textarea>
 
-    <label class="field">Kirjan nimi</label>
-    <input id="title" required>
-    <label class="field">Kirjailija</label>
-    <input id="author" required>
-    <label class="field">Lukutapa</label>
-    <select id="format">
-      <option value="physical">Fyysinen kirja</option>
-      <option value="ebook">E-kirja</option>
-      <option value="audiobook">Äänikirja</option>
-    </select>
-    <label class="field">Tila</label>
-    <select id="status">
-      <option value="want">Haluan lukea</option>
-      <option value="reading">Kesken</option>
-      <option value="done">Luettu / kuunneltu</option>
-    </select>
-    <label class="field">Valmistumispäivä</label>
-    <input type="date" id="date">
-    <label class="field">Muistiinpanot</label>
-    <textarea id="notes" rows="3"></textarea>
-    <label class="field">Mahdolliset haastekohdat</label>
-    <div class="checks" id="checks"></div>
-    <div class="toolbar">
-      <button type="submit" class="primary">Tallenna</button>
-      <button type="button" id="cancel">Peruuta</button>
-    </div>
-  </form>
-</dialog>
+      <label class="field">Mahdolliset haastekohdat</label>
+      <div id="checks" class="checks"></div>
 
-<script>
-const CHALLENGES = [
-  "Kirja, jonka valitset ensimmäisen virkkeen perusteella",
-  "Kirjassa soitetaan lankapuhelimella",
-  "Kirjassa on maagista realismia",
-  "Kirjan tapahtumat sijoittuvat miljoonakaupunkiin",
-  "Kirjan kannen pääväri on violetti tai kirjan nimessä on sana violetti",
-  "Kirja, jonka löysit jostain kirjaston näyttelystä tai vinkkilistalta",
-  "Kirjassa on monikulttuurinen perhe tai pariskunta",
-  "Kirjassa käsitellään surua tai ikävää",
-  "Kirja, jonka valitsit kääntäjän tai äänikirjan lukijan perusteella",
-  "Kirjan kannessa tai nimessä on geometrinen muoto (kuten pallo, ympyrä, kolmio tai kuutio)",
-  "Kirjassa käydään kirjastossa",
-  "Kirja, jonka lopun haluaisit muuttaa",
-  "Sarjakuva tai teos, josta on tehty sarjakuvaversio",
-  "Kirja kertoo sisaruksista",
-  "Kirjan tapahtumat sijoittuvat jollekin toiselle planeetalle tai avaruuteen",
-  "Kirjassa on työtön henkilö",
-  "Kirja, jolle keksit itse haastekohdan",
-  "Lasten- tai nuortenkirja, joka on voittanut palkinnon 2010- tai 2020-luvuilla",
-  "Kirjassa käydään Unescon maailmanperintökohteessa",
-  "Pieni eläin tai otus on tärkeä osa tarinaa",
-  "Kirjan nimessä on vähintään neljä sanaa",
-  "Kirja, jota luet ulkona tai julkisella paikalla",
-  "Kirjassa on chilejä",
-  "Kirjan on kirjoittanut saarivaltiosta kotoisin oleva kirjailija",
-  "Kirjassa on jalkapalloilija",
-  "Kirjan kirjoittaja kuuluu seksuaali- tai sukupuolivähemmistöön",
-  "Kirjassa on lukupiiri tai keskustelua kirjasta",
-  "Kirjassa syödään jäätelöä",
-  "Kirjan nimessä on titteli",
-  "Kirjassa on jotain ällöttävää",
-  "Kirjassa on takaumia",
-  "Kirja, jonka pystyt lukemaan päivässä",
-  "Kirjassa ylitetään Atlantti tai viestitään sen yli",
-  "Dystopia tai maailmanloppua käsittelevä kirja",
-  "Kirjan kannessa tai nimessä on hyönteinen",
-  "Kirjassa on rikollisjärjestö tai kirja kertoo järjestäytyneestä rikollisuudesta",
-  "Kirja, jonka valitset sattumanvaraisesti",
-  "Kirjan tapahtumat sijoittuvat Lappiin",
-  "Kirja kirjailijalta, joka on vieraillut Suomessa",
-  "Kirja kirjailijalta, joka mielestäsi ansaitsisi Nobelin kirjallisuuspalkinnon",
-  "Kirjan nimi alkaa K-kirjaimella",
-  "Romantasia",
-  "Kirja sijoittuu vuosituhannen vaihteeseen",
-  "Kirja, jonka lukemisesta tunnet ylpeyttä",
-  "Kirja liittyy Astrid Lindgreniin (syntymästä 120 vuotta)",
-  "Kirjan nimessä on sana varjo tai kirjan kannessa on varjoja",
-  "Kaksi kirjaa, joista toisessa mainitaan toinen",
-  "Kaksi kirjaa, joista toisessa mainitaan toinen",
-  "Kirja on julkaistu vuonna 2027",
-  "Kirjaa on suositellut kirjaston työntekijä"
-];
-
-const KEY = "helmet_2027_TEST_data_v1";
-const $ = id => document.getElementById(id);
-const esc = x => String(x ?? "").replace(
-  /[&<>"']/g,
-  c => ({
-    "&":"&",
-    "<":"<",
-    ">":">",
-    '"':""",
-    "'":"'"
-  }[c])
-);
-const empty = () => ({books:[],notes:{},selected:{}});
-
-let state = empty();
-let editing = null;
-let storageOK = true;
-let filter = "all";
-let toastTimer;
-
-try {
-  const raw = localStorage.getItem(KEY);
-  if (raw) {
-    const x = JSON.parse(raw);
-    if (Array.isArray(x.books)) {
-      state = {
-        books:x.books,
-        notes:x.notes || {},
-        selected:x.selected || {}
-      };
-    }
-  }
-} catch(e) {
-  storageOK = false;
-}
-
-function save() {
-  try {
-    localStorage.setItem(KEY,JSON.stringify(state));
-    storageOK = true;
-  } catch(e) {
-    storageOK = false;
-  }
-  const w = $("warning");
-  w.classList.toggle("hidden",storageOK);
-  w.textContent = storageOK ? "" :
-    "Tallennus ei onnistunut. Tiedot eivät välttämättä säily.";
-}
-
-const bookById = id => state.books.find(b => b.id === id);
-
-function chosen(i) {
-  const b = bookById(state.selected[i]);
-  return b &&
-    b.status === "done" &&
-    Array.isArray(b.challenges) &&
-    b.challenges.includes(i) ? b : null;
-}
-
-function toast(text) {
-  $("toast").textContent = text;
-  $("toast").classList.remove("hidden");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(
-    () => $("toast").classList.add("hidden"),
-    2300
-  );
-}
-
-function openNumbers() {
-  return new Set(
-    [...document.querySelectorAll(
-      "#challengeList details.challenge[open]"
-    )].map(x => Number(x.dataset.num))
-  );
-}
-
-function render() {
-  const n = CHALLENGES.filter(
-    (_,i) => chosen(i+1)
-  ).length;
-
-  $("progress").textContent = n+"/50";
-  $("percent").textContent = n*2+" %";
-  $("bar").style.width = n*2+"%";
-
-  $("readingCount").textContent =
-    state.books.filter(b=>b.status==="reading").length;
-  $("wantCount").textContent =
-    state.books.filter(b=>b.status==="want").length;
-
-  renderChallenges();
-  renderBooks();
-}
-
-function renderChallenges() {
-  const open = openNumbers();
-  const q = $("challengeSearch").value.toLocaleLowerCase("fi");
-
-  $("challengeList").innerHTML = CHALLENGES.map((name,index)=>{
-    const i = index+1;
-    if (q && !(`${i}. ${name}`).toLocaleLowerCase("fi").includes(q))
-      return "";
-
-    const matches = state.books.filter(
-      b => Array.isArray(b.challenges) && b.challenges.includes(i)
-    );
-    const selected = chosen(i);
-    const alts = matches.filter(b=>b.id!==selected?.id);
-    const read = alts.filter(b=>b.status==="done");
-    const unread = alts.filter(b=>b.status!=="done");
-
-    if (filter==="empty" && (selected || alts.length)) return "";
-    if (filter==="options" && !alts.length) return "";
-    if (filter==="done" && !selected) return "";
-
-    const count = alts.length;
-    const info = count
-      ? `📚 ${count} vaihtoehtoa${read.length
-          ? " · "+read.length+" luettu" : ""}`
-      : selected ? "Ei muita vaihtoehtoja" : "Ei kirjaehdokkaita";
-
-    const rows = (list,isRead) => list.map(b=>`
-      <div class="entry">
-        <div class="info">
-          <button class="link-title" data-edit="${esc(b.id)}">
-            ${esc(b.title)}
-          </button>
-          <small>${esc(b.author)}</small>
-        </div>
-        <button class="small primary"
-          ${isRead
-            ? `data-select="${esc(b.id)}"`
-            : `data-read="${esc(b.id)}"`}
-          data-item="${i}">
-          ${isRead ? "Valitse" : "Luettu"}
-        </button>
+      <div class="row" style="margin-top:14px">
+        <button type="submit" class="primary">Tallenna</button>
+        <button id="cancel" type="button">Peruuta</button>
       </div>
-    `).join("") || '<p class="muted">Ei kirjoja</p>';
+    </form>
+  </dialog>
 
-    return `
-      <details class="challenge ${selected?"done":""}"
-        data-num="${i}" ${open.has(i)?"open":""}>
-        <summary>
-          <span class="name">
-            ${i}. ${esc(name)}
-            <span class="summary-info">${info}</span>
-          </span>
-          <span class="status">${selected?"Suoritettu":"Avoin"}</span>
-          <span class="arrow">⌄</span>
-        </summary>
+  <script>
+    const CHALLENGES = [
+      "Kirja, jonka valitset ensimmäisen virkkeen perusteella",
+      "Kirjassa soitetaan lankapuhelimella",
+      "Kirjassa on maagista realismia",
+      "Kirjan tapahtumat sijoittuvat miljoonakaupunkiin",
+      "Kirjan kannen pääväri on violetti tai kirjan nimessä on sana violetti",
+      "Kirja, jonka löysit jostain kirjaston näyttelystä tai vinkkilistalta",
+      "Kirjassa on monikulttuurinen perhe tai pariskunta",
+      "Kirjassa käsitellään surua tai ikävää",
+      "Kirja, jonka valitsit kääntäjän tai äänikirjan lukijan perusteella",
+      "Kirjan kannessa tai nimessä on geometrinen muoto (kuten pallo, ympyrä, kolmio tai kuutio)",
+      "Kirjassa käydään kirjastossa",
+      "Kirja, jonka lopun haluaisit muuttaa",
+      "Sarjakuva tai teos, josta on tehty sarjakuvaversio",
+      "Kirja kertoo sisaruksista",
+      "Kirjan tapahtumat sijoittuvat jollekin toiselle planeetalle tai avaruuteen",
+      "Kirjassa on työtön henkilö",
+      "Kirja, jolle keksit itse haastekohdan",
+      "Lasten- tai nuortenkirja, joka on voittanut palkinnon 2010- tai 2020-luvuilla",
+      "Kirjassa käydään Unescon maailmanperintökohteessa",
+      "Pieni eläin tai otus on tärkeä osa tarinaa",
+      "Kirjan nimessä on vähintään neljä sanaa",
+      "Kirja, jota luet ulkona tai julkisella paikalla",
+      "Kirjassa on chilejä",
+      "Kirjan on kirjoittanut saarivaltiosta kotoisin oleva kirjailija",
+      "Kirjassa on jalkapalloilija",
+      "Kirjan kirjoittaja kuuluu seksuaali- tai sukupuolivähemmistöön",
+      "Kirjassa on lukupiiri tai keskustelua kirjasta",
+      "Kirjassa syödään jäätelöä",
+      "Kirjan nimessä on titteli",
+      "Kirjassa on jotain ällöttävää",
+      "Kirjassa on takaumia",
+      "Kirja, jonka pystyt lukemaan päivässä",
+      "Kirjassa ylitetään Atlantti tai viestitään sen yli",
+      "Dystopia tai maailmanloppua käsittelevä kirja",
+      "Kirjan kannessa tai nimessä on hyönteinen",
+      "Kirjassa on rikollisjärjestö tai kirja kertoo järjestäytyneestä rikollisuudesta",
+      "Kirja, jonka valitset sattumanvaraisesti",
+      "Kirjan tapahtumat sijoittuvat Lappiin",
+      "Kirja kirjailijalta, joka on vieraillut Suomessa",
+      "Kirja kirjailijalta, joka mielestäsi ansaitsisi Nobelin kirjallisuuspalkinnon",
+      "Kirjan nimi alkaa K-kirjaimella",
+      "Romantasia",
+      "Kirja sijoittuu vuosituhannen vaihteeseen",
+      "Kirja, jonka lukemisesta tunnet ylpeyttä",
+      "Kirja liittyy Astrid Lindgreniin (syntymästä 120 vuotta)",
+      "Kirjan nimessä on sana varjo tai kirjan kannessa on varjoja",
+      "Kaksi kirjaa, joista toisessa mainitaan toinen",
+      "Kaksi kirjaa, joista toisessa mainitaan toinen",
+      "Kirja on julkaistu vuonna 2027",
+      "Kirjaa on suositellut kirjaston työntekijä"
+    ];
 
-        <div class="section">
-          <h3>⭐ Valittu luettu kirja</h3>
-          ${selected ? `
+    const KEY = "helmet_2027_data_v1";
+    const $ = id => document.getElementById(id);
+    const escapeHtml = s => String(s ?? "").replace(
+      /[&<>"']/g,
+      c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
+    );
+
+    function showWarning(msg) {
+      const el = $("warning");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    window.addEventListener("error", e => {
+      showWarning("Sovelluksessa tapahtui virhe: " + (e.message || "tuntematon virhe"));
+    });
+
+    function emptyState() {
+      return {books:[],notes:{},selected:{},lastBackup:""};
+    }
+
+    let state = emptyState();
+    let editing = null;
+    let storageOK = true;
+
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.books)) {
+          state = {
+            books:parsed.books,
+            notes:parsed.notes || {},
+            selected:parsed.selected || {},
+            lastBackup:typeof parsed.lastBackup === "string" ? parsed.lastBackup : ""
+          };
+        }
+      }
+    } catch(e) {
+      storageOK = false;
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(KEY,JSON.stringify(state));
+        storageOK = true;
+        $("warning").classList.add("hidden");
+      } catch(e) {
+        storageOK = false;
+        showWarning("Tallennus ei onnistunut. Tiedot eivät välttämättä säily.");
+      }
+    }
+
+    function bookById(id) {
+      return state.books.find(b=>b.id===id);
+    }
+
+    function selectedBook(i) {
+      const b = bookById(state.selected[i]);
+      return b && b.status==="done" &&
+        Array.isArray(b.challenges) && b.challenges.includes(i) ? b : null;
+    }
+
+    function assignBookToSingleChallenge(bookId, challengeNum) {
+      for (let i = 1; i <= 50; i++) {
+        if (state.selected[i] === bookId && i !== challengeNum) {
+          delete state.selected[i];
+        }
+      }
+      state.selected[challengeNum] = bookId;
+    }
+
+    function statusOrder(status) {
+      if (status === "reading") return 0;
+      if (status === "want") return 1;
+      return 2;
+    }
+
+    function statusText(status) {
+      if (status === "done") return "Valmis";
+      if (status === "reading") return "Kesken";
+      return "Haluan lukea";
+    }
+
+    function statusClass(status) {
+      if (status === "done") return "pill status-done";
+      if (status === "reading") return "pill status-reading";
+      return "pill";
+    }
+
+    function render() {
+      const completed = CHALLENGES.filter(
+        (_,i)=>selectedBook(i+1)
+      ).length;
+
+      $("progress").textContent = completed+"/50";
+      $("percent").textContent = completed*2+" %";
+      $("bar").style.width = completed*2+"%";
+
+      $("readingCount").textContent =
+        state.books.filter(b=>b.status==="reading").length;
+
+      $("wantCount").textContent =
+        state.books.filter(b=>b.status==="want").length;
+
+      $("lastBackup").textContent = state.lastBackup
+        ? "Viimeisin varmuuskopio: " + state.lastBackup
+        : "Ei vielä varmuuskopiota.";
+
+      renderChallenges();
+      renderBooks();
+    }
+
+    function renderChallenges() {
+      const q = $("challengeSearch").value.toLowerCase();
+
+      $("challengeList").innerHTML = CHALLENGES.map((name,index)=>{
+        const i=index+1;
+        if(q && !(i+". "+name).toLowerCase().includes(q)) return "";
+
+        const matching=state.books.filter(
+          b=>Array.isArray(b.challenges) && b.challenges.includes(i)
+        );
+        const chosen=selectedBook(i);
+        const read=matching.filter(
+          b=>b.status==="done" && b.id!==chosen?.id
+        );
+        const unread=matching.filter(b=>b.status!=="done");
+
+        function rows(list,readBooks) {
+          return list.map(b=>`
             <div class="entry">
               <div class="info">
-                <button class="link-title" data-edit="${esc(selected.id)}">
-                  ${esc(selected.title)}
-                </button>
-                <small>${esc(selected.author)}</small>
+                <button type="button" class="link-title" data-edit="${escapeHtml(b.id)}">${escapeHtml(b.title)}</button>
+                <small>${escapeHtml(b.author)}</small>
               </div>
-              <button class="small" data-clear="${i}">Poista valinta</button>
+              ${readBooks
+                ? `<button type="button" class="small primary" data-select="${escapeHtml(b.id)}" data-item="${i}">Valitse</button>`
+                : `<button type="button" class="small primary" data-read-select="${escapeHtml(b.id)}" data-item="${i}">Luettu</button>`
+              }
             </div>
-          ` : '<p class="muted">Ei vielä valintaa</p>'}
-        </div>
+          `).join("");
+        }
 
-        <div class="section">
-          <h3>Vaihtoehtoiset luetut (${read.length})</h3>
-          ${rows(read,true)}
-        </div>
-        <div class="section">
-          <h3>Vaihtoehtoiset lukemattomat (${unread.length})</h3>
-          ${rows(unread,false)}
-        </div>
+        return `
+          <details class="challenge ${chosen?"done":""}">
+            <summary>
+              <span class="name">${i}. ${escapeHtml(name)}</span>
+              <span class="status">${chosen?"Suoritettu":"Avoin"}</span>
+              <span class="arrow">⌄</span>
+            </summary>
 
-        <label class="field">Haastekohdan muistiinpanot</label>
-        <textarea rows="2" data-note="${i}">${esc(state.notes[i]||"")}</textarea>
-        <div class="toolbar">
-          <button class="small primary" data-add="${i}">
-            + Lisää kirja tähän kohtaan
-          </button>
-        </div>
-      </details>
-    `;
-  }).join("") || '<p class="muted">Ei osumia.</p>';
-}
+            <div class="section">
+              <h3>⭐ Valittu luettu kirja</h3>
+              ${chosen ? `
+                <div class="entry">
+                  <div class="info">
+                    <button type="button" class="link-title" data-edit="${escapeHtml(chosen.id)}">${escapeHtml(chosen.title)}</button>
+                    <small>${escapeHtml(chosen.author)}</small>
+                  </div>
+                  <button type="button" class="small" data-clear="${i}">Poista valinta</button>
+                </div>
+              ` : '<p class="muted">Ei vielä valintaa</p>'}
+            </div>
 
-function renderBooks() {
-  const q = $("bookSearch").value.toLocaleLowerCase("fi");
-  const f = $("bookFilter").value;
-  const s = $("bookSort").value;
-  const rank = {reading:0,want:1,done:2};
+            <div class="section">
+              <h3>Vaihtoehtoiset luetut (${read.length})</h3>
+              ${rows(read,true) || '<p class="muted">Ei kirjoja</p>'}
+            </div>
 
-  const books = state.books
-    .filter(b=>
-      (f==="all"||b.status===f) &&
-      (`${b.title} ${b.author}`).toLocaleLowerCase("fi").includes(q)
-    )
-    .sort((a,b)=>
-      s==="title"||s==="author"
-        ? a[s].localeCompare(b[s],"fi")
-        : (rank[a.status]??9)-(rank[b.status]??9) ||
-          a.title.localeCompare(b.title,"fi")
-    );
+            <div class="section">
+              <h3>Vaihtoehtoiset lukemattomat (${unread.length})</h3>
+              ${rows(unread,false) || '<p class="muted">Ei kirjoja</p>'}
+            </div>
 
-  $("bookList").innerHTML = books.map(b=>`
-    <article class="card">
-      <div class="book-line">
-        <div>
-          <button class="link-title" data-edit="${esc(b.id)}">
-            ${esc(b.title)}
-          </button>
-          <div class="muted">${esc(b.author)}</div>
-        </div>
-        <span class="pill">
-          ${b.status==="done"?"Valmis":
-            b.status==="reading"?"Kesken":"Haluan lukea"}
-        </span>
-      </div>
-      <div class="toolbar">
-        ${b.status!=="done"
-          ? `<button class="small primary" data-done="${esc(b.id)}">
-               Merkitse valmiiksi
-             </button>`
-          : ""}
-        <button class="small" data-delete="${esc(b.id)}">Poista</button>
-      </div>
-    </article>
-  `).join("") || '<p class="muted">Ei kirjoja.</p>';
-}
+            <label class="field">Haastekohdan muistiinpanot</label>
+            <textarea rows="2" data-note="${i}">${escapeHtml(state.notes[i]||"")}</textarea>
 
-function editor(id=null,preset=null) {
-  editing = id;
-  const b = id ? bookById(id) : null;
-  if (id && !b) return;
-
-  $("editorTitle").textContent = b ? "Muokkaa kirjaa" : "Lisää kirja";
-  for (const field of ["isbn","title","author","date","notes"])
-    $(field).value = b?.[field] || "";
-
-  $("format").value = b?.format || "physical";
-  $("status").value = b?.status || "want";
-  $("isbnMessage").textContent = "";
-
-  const set = new Set(b?.challenges || []);
-  if (preset) set.add(preset);
-
-  $("checks").innerHTML = CHALLENGES.map((name,i)=>`
-    <label>
-      <input type="checkbox" value="${i+1}"
-        ${set.has(i+1)?"checked":""}>
-      <span>${i+1}. ${esc(name)}</span>
-    </label>
-  `).join("");
-
-  $("editor").showModal();
-}
-
-$("bookForm").addEventListener("submit",e=>{
-  e.preventDefault();
-
-  const id = editing ||
-    "b_"+Date.now()+"_"+Math.random().toString(36).slice(2);
-
-  const challenges = [...$("checks").querySelectorAll("input:checked")]
-    .map(x=>Number(x.value));
-
-  const b = {
-    id,
-    isbn:$("isbn").value.trim(),
-    title:$("title").value.trim(),
-    author:$("author").value.trim(),
-    format:$("format").value,
-    status:$("status").value,
-    date:$("date").value,
-    notes:$("notes").value,
-    challenges
-  };
-
-  if (!b.title || !b.author) return;
-
-  const ix = state.books.findIndex(x=>x.id===id);
-  if (ix<0) state.books.push(b);
-  else state.books[ix]=b;
-
-  for (const k of Object.keys(state.selected)) {
-    if (state.selected[k]===id &&
-        (b.status!=="done"||!challenges.includes(Number(k))))
-      delete state.selected[k];
-  }
-
-  save();
-  $("editor").close();
-  render();
-});
-
-function markDone(id) {
-  const b = bookById(id);
-  if (!b) return;
-
-  b.status = "done";
-  if (!b.date)
-    b.date = new Date().toLocaleDateString("sv-SE");
-
-  save();
-  render();
-  toast("✓ Kirja merkitty luetuksi");
-}
-
-function selectBook(id,i) {
-  const b = bookById(id);
-  if (!b || b.status!=="done" || !b.challenges.includes(i)) return;
-
-  for (const k of Object.keys(state.selected))
-    if (state.selected[k]===id) delete state.selected[k];
-
-  state.selected[i]=id;
-  save();
-  render();
-}
-
-document.addEventListener("click",e=>{
-  const b = e.target.closest("button");
-  if (!b) return;
-  const d = b.dataset;
-
-  if (d.tab) {
-    for (const t of ["home","challenges","books"])
-      $(t).classList.toggle("hidden",t!==d.tab);
-
-    document.querySelectorAll("nav button").forEach(
-      x=>x.classList.toggle("active",x===b)
-    );
-  }
-
-  if (d.edit) editor(d.edit);
-  if (d.add) editor(null,Number(d.add));
-  if (d.read) markDone(d.read);
-  if (d.done) markDone(d.done);
-  if (d.select) selectBook(d.select,Number(d.item));
-
-  if (d.clear) {
-    delete state.selected[Number(d.clear)];
-    save();
-    render();
-  }
-
-  if (d.delete && confirm("Poistetaanko kirja?")) {
-    state.books=state.books.filter(x=>x.id!==d.delete);
-    for (const k of Object.keys(state.selected))
-      if (state.selected[k]===d.delete)
-        delete state.selected[k];
-    save();
-    render();
-  }
-
-  if (d.filter) {
-    filter=d.filter;
-    document.querySelectorAll("#filters button").forEach(
-      x=>x.classList.toggle("active",x===b)
-    );
-    renderChallenges();
-  }
-});
-
-$("challengeList").addEventListener("change",e=>{
-  if (e.target.dataset.note) {
-    state.notes[e.target.dataset.note]=e.target.value;
-    save();
-  }
-});
-
-$("addBook").onclick=()=>editor();
-$("cancel").onclick=()=>$("editor").close();
-$("challengeSearch").oninput=renderChallenges;
-$("bookSearch").oninput=renderBooks;
-$("bookFilter").onchange=renderBooks;
-$("bookSort").onchange=renderBooks;
-
-function validIsbn(raw) {
-  const x=raw.replace(/[\s-]/g,"").toUpperCase();
-
-  if (/^\d{13}$/.test(x))
-    return x.split("").reduce(
-      (s,c,i)=>s+Number(c)*(i%2?3:1),0
-    )%10===0;
-
-  if (/^\d{9}[\dX]$/.test(x))
-    return x.split("").reduce(
-      (s,c,i)=>s+(10-i)*(c==="X"?10:Number(c)),0
-    )%11===0;
-
-  return false;
-}
-
-async function getJson(url) {
-  const c=new AbortController();
-  const timer=setTimeout(()=>c.abort(),10000);
-  try {
-    const r=await fetch(url,{
-      signal:c.signal,
-      headers:{Accept:"application/json"}
-    });
-    if (!r.ok) throw Error("HTTP "+r.status);
-    return await r.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-$("isbnSearch").onclick=async()=>{
-  const isbn=$("isbn").value.replace(/[\s-]/g,"").toUpperCase();
-  const msg=$("isbnMessage");
-  const btn=$("isbnSearch");
-
-  if (!validIsbn(isbn)) {
-    msg.textContent="ISBN-numero ei ole kelvollinen.";
-    return;
-  }
-
-  btn.disabled=true;
-  msg.textContent="Haetaan...";
-  let found=null;
-
-  // 1. Finna
-  try {
-    const p=new URLSearchParams({lookfor:isbn,limit:"10"});
-    for (const f of ["title","authors","cleanIsbn","isbns"])
-      p.append("field[]",f);
-
-    const d=await getJson("https://api.finna.fi/v1/search?"+p);
-    const r=(d.records||[]).find(x=>
-      String(x.cleanIsbn||"").replace(/[^0-9X]/gi,"")===isbn ||
-      (x.isbns||[]).some(y=>
-        String(y).replace(/[^0-9X]/gi,"").includes(isbn)
-      )
-    );
-
-    if (r?.title) {
-      const a=r.authors?.main ||
-        r.authors?.primary?.[0]?.name ||
-        r.nonPresenterAuthors?.[0]?.name || "";
-
-      found={
-        title:r.title,
-        author:String(a).replace(/^([^,]+),\s*(.+)$/,"$2 $1")
-      };
+            <div class="row" style="margin-top:10px">
+              <button type="button" class="small primary" data-add="${i}">+ Lisää kirja tähän kohtaan</button>
+            </div>
+          </details>
+        `;
+      }).join("");
     }
-  } catch(e) {}
 
-  // 2. Open Library ISBN
-  if (!found?.title || !found?.author) {
-    try {
-      const d=await getJson(
-        "https://openlibrary.org/isbn/"+isbn+".json"
-      );
-      let author=found?.author||"";
-      const key=d.authors?.[0]?.key;
+    function renderBooks() {
+      const q=$("bookSearch").value.toLowerCase();
+      const filter=$("bookFilter").value;
+      const sort=$("bookSort").value;
 
-      if (key && /^\/authors\/OL\d+A$/.test(key)) {
-        try {
-          author=(await getJson(
-            "https://openlibrary.org"+key+".json"
-          )).name||author;
-        } catch(e) {}
+      const books=state.books
+        .filter(b=>
+          (filter==="all"||b.status===filter) &&
+          ((b.title||"")+" "+(b.author||"")).toLowerCase().includes(q)
+        )
+        .sort((a,b)=>{
+          if(sort==="title") return (a.title||"").localeCompare(b.title||"","fi");
+          if(sort==="author") return (a.author||"").localeCompare(b.author||"","fi");
+          const diff = statusOrder(a.status) - statusOrder(b.status);
+          return diff || (a.title||"").localeCompare(b.title||"","fi");
+        });
+
+      $("bookList").innerHTML=books.map(b=>`
+        <div class="card">
+          <div class="book-line">
+            <div class="meta">
+              <button type="button" class="link-title" data-edit="${escapeHtml(b.id)}">${escapeHtml(b.title)}</button>
+              <div class="muted">${escapeHtml(b.author)}</div>
+            </div>
+            <span class="${statusClass(b.status)}">${statusText(b.status)}</span>
+          </div>
+          <div class="row" style="margin-top:8px">
+            ${b.status!=="done"
+              ? `<button type="button" class="small primary" data-done="${escapeHtml(b.id)}">Merkitse valmiiksi</button>`:""}
+            <button type="button" class="small" data-delete="${escapeHtml(b.id)}">Poista</button>
+          </div>
+        </div>
+      `).join("") || '<p class="muted">Ei kirjoja.</p>';
+    }
+
+    function openEditor(id=null,preset=null) {
+      editing=id;
+      const b=id?bookById(id):null;
+
+      $("editorTitle").textContent=b?"Muokkaa kirjaa":"Lisää kirja";
+      $("isbn").value=b?.isbn||"";
+      $("title").value=b?.title||"";
+      $("author").value=b?.author||"";
+      $("format").value=b?.format||"physical";
+      $("status").value=b?.status||"want";
+      $("date").value=b?.date||"";
+      $("notes").value=b?.notes||"";
+      $("isbnMessage").textContent="";
+
+      const chosen=new Set(b?.challenges||[]);
+      if(preset)chosen.add(preset);
+
+      $("checks").innerHTML=CHALLENGES.map((name,i)=>`
+        <label>
+          <input type="checkbox" value="${i+1}" ${chosen.has(i+1)?"checked":""} />
+          <span>${i+1}. ${escapeHtml(name)}</span>
+        </label>
+      `).join("");
+
+      $("editor").showModal();
+    }
+
+    $("bookForm").addEventListener("submit",e=>{
+      e.preventDefault();
+
+      const id=editing||"b_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+      const challenges=[...$("checks").querySelectorAll("input:checked")]
+        .map(x=>Number(x.value));
+
+      const book={
+        id,
+        isbn:$("isbn").value.trim(),
+        title:$("title").value.trim(),
+        author:$("author").value.trim(),
+        format:$("format").value,
+        status:$("status").value,
+        date:$("date").value,
+        notes:$("notes").value,
+        challenges
+      };
+
+      if(!book.title||!book.author)return;
+
+      const index=state.books.findIndex(b=>b.id===id);
+      if(index>=0)state.books[index]=book;
+      else state.books.push(book);
+
+      for(let i=1;i<=50;i++){
+        if(state.selected[i]===id &&
+           (book.status!=="done"||!challenges.includes(i))){
+          delete state.selected[i];
+        }
       }
 
-      if (d.title)
-        found={title:found?.title||d.title,author};
-    } catch(e) {}
-  }
+      save();
+      $("editor").close();
+      render();
+    });
 
-  // 3. Open Library - laajempi haku
-  if (!found?.title || !found?.author) {
-    try {
-      const d=await getJson(
-        "https://openlibrary.org/search.json?isbn="+isbn+
-        "&fields=title,author_name,isbn&limit=5"
-      );
-      const b=(d.docs||[]).find(x=>
-        (x.isbn||[]).includes(isbn)
-      )||d.docs?.[0];
+    function validIsbn(raw) {
+      const x=raw.replace(/[\s-]/g,"").toUpperCase();
 
-      if (b?.title)
-        found={
-          title:found?.title||b.title,
-          author:found?.author||b.author_name?.join(", ")||""
-        };
-    } catch(e) {}
-  }
+      if(/^\d{13}$/.test(x))
+        return x.split("").reduce(
+          (sum,c,i)=>sum+Number(c)*(i%2?3:1),0
+        )%10===0;
 
-  if (found?.title) {
-    $("title").value=found.title;
-    if (found.author) $("author").value=found.author;
-    msg.textContent=found.author
-      ? "Tiedot löytyivät. Tarkista ne."
-      : "Kirjan nimi löytyi. Lisää kirjailija käsin.";
-  } else {
-    msg.textContent=
-      "Tietoja ei löytynyt tai verkkohaku estyi. Lisää käsin.";
-  }
-  btn.disabled=false;
-};
+      if(/^\d{9}[\dX]$/.test(x))
+        return x.split("").reduce(
+          (sum,c,i)=>sum+(10-i)*(c==="X"?10:Number(c)),0
+        )%11===0;
 
-$("backup").onclick=()=>{
-  const url=URL.createObjectURL(
-    new Blob([JSON.stringify(state,null,2)],{
-      type:"application/json"
-    })
-  );
-  const a=document.createElement("a");
-  a.href=url;
-  a.download="helmet-2027-TESTI.json";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),3000);
-};
+      return false;
+    }
 
-$("restoreBtn").onclick=()=>$("restoreFile").click();
+    function normalizeAuthorName(name) {
+      const s = String(name || "").trim();
+      return s.replace(/^([^,]+),\s*(.+)$/, "$2 $1").trim();
+    }
 
-$("restoreFile").onchange=async e=>{
-  const f=e.target.files?.[0];
-  if (!f) return;
+    async function getJson(url) {
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),10000);
+      try {
+        const response=await fetch(url,{
+          signal:controller.signal,
+          headers:{Accept:"application/json"}
+        });
+        if(!response.ok)throw Error("HTTP "+response.status);
+        return await response.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
-  try {
-    const d=JSON.parse(await f.text());
+    $("isbnSearch").addEventListener("click",async()=>{
+      const isbn=$("isbn").value.replace(/[\s-]/g,"").toUpperCase();
+      const message=$("isbnMessage");
+      const button=$("isbnSearch");
 
-    if (!Array.isArray(d.books) ||
-        !d.notes || typeof d.notes!=="object" ||
-        !d.selected || typeof d.selected!=="object")
-      throw Error();
+      if(!validIsbn(isbn)){
+        message.textContent="ISBN-numero ei ole kelvollinen.";
+        return;
+      }
 
-    if (confirm("Korvataanko testiversion tiedot?")) {
-      state=d;
+      button.disabled=true;
+      message.textContent="Haetaan kirjan tietoja...";
+
+      let found=null;
+
+      try {
+        const params=new URLSearchParams({
+          lookfor:isbn,
+          limit:"10"
+        });
+        for(const field of ["title","authors","cleanIsbn","isbns"])
+          params.append("field[]",field);
+
+        const result=await getJson(
+          "https://api.finna.fi/v1/search?"+params.toString()
+        );
+
+        const records=(result.records||[]).filter(r=>
+          String(r.cleanIsbn||"").replace(/[^0-9X]/gi,"")===isbn ||
+          (r.isbns||[]).some(x=>
+            String(x).replace(/[^0-9X]/gi,"").includes(isbn)
+          )
+        );
+
+        const r=records.find(x=>x.title&&(
+          x.authors?.main ||
+          x.authors?.primary?.length ||
+          x.authors?.secondary?.length ||
+          x.nonPresenterAuthors?.length
+        )) || records.find(x=>x.title);
+
+        if(r){
+          const rawAuthor =
+            r.authors?.main ||
+            r.authors?.primary?.[0]?.name ||
+            r.authors?.secondary?.[0]?.name ||
+            r.nonPresenterAuthors?.[0]?.name ||
+            "";
+          const author = normalizeAuthorName(rawAuthor);
+          found={title:r.title,author};
+        }
+      } catch(e) {
+        console.warn("Finna-haku epäonnistui:",e);
+      }
+
+      if(!found?.title||!found?.author){
+        try {
+          const data=await getJson(
+            "https://openlibrary.org/isbn/"+isbn+".json"
+          );
+          let author=found?.author||"";
+
+          const authorRefs = Array.isArray(data.authors) ? data.authors : [];
+          for (const ref of authorRefs) {
+            const key = typeof ref === "string" ? ref : ref?.key;
+            if (key && /^\/authors\/OL\d+A$/.test(key)) {
+              try {
+                const a=await getJson("https://openlibrary.org"+key+".json");
+                if (a?.name) {
+                  author = normalizeAuthorName(a.name);
+                  break;
+                }
+              }catch(e){}
+            }
+          }
+
+          if (!author && data.by_statement) {
+            author = normalizeAuthorName(String(data.by_statement).split(/[.,;]/)[0]);
+          }
+
+          if(data.title)
+            found={title:found?.title||data.title,author};
+        } catch(e) {
+          console.warn("Open Library ISBN-haku epäonnistui:",e);
+        }
+      }
+
+      if(!found?.title||!found?.author){
+        try {
+          const data=await getJson(
+            "https://openlibrary.org/api/books?bibkeys=ISBN:"+isbn+"&jscmd=data&format=json"
+          );
+          const entry=data?.["ISBN:"+isbn];
+          if(entry){
+            const names=(entry.authors||[]).map(x=>normalizeAuthorName(x?.name)).filter(Boolean);
+            found={
+              title:found?.title||entry.title||"",
+              author:found?.author||names.join(", ")
+            };
+          }
+        }catch(e){}
+      }
+
+      if(!found?.title||!found?.author){
+        try {
+          const result=await getJson(
+            "https://openlibrary.org/search.json?isbn="+isbn+
+            "&fields=title,author_name,isbn&limit=5"
+          );
+          const b=(result.docs||[]).find(x=>
+            (x.isbn||[]).includes(isbn)
+          )||(result.docs||[])[0];
+
+          if(b?.title || b?.author_name?.length)
+            found={
+              title:found?.title||b.title||"",
+              author:found?.author||(b.author_name||[]).map(normalizeAuthorName).join(", ")
+            };
+        }catch(e){}
+      }
+
+      if(found?.title){
+        $("title").value=found.title;
+        if(found.author)$("author").value=found.author;
+        message.textContent=found.author
+          ?"Kirjan nimi ja kirjailija löytyivät. Tarkista tiedot."
+          :"Kirjan nimi löytyi. Täydennä kirjailija käsin.";
+      }else{
+        message.textContent=
+          "Tietoja ei löytynyt tai verkkohaku estyi. Lisää kirja käsin.";
+      }
+
+      button.disabled=false;
+    });
+
+    document.addEventListener("click",e=>{
+      const b=e.target.closest("button");
+      if(!b)return;
+
+      if(b.dataset.tab){
+        for(const tab of ["home","challenges","books"])
+          $(tab).classList.toggle("hidden",tab!==b.dataset.tab);
+
+        document.querySelectorAll("nav button").forEach(x=>
+          x.classList.toggle("active",x===b)
+        );
+      }
+
+      if(b.dataset.edit)openEditor(b.dataset.edit);
+      if(b.dataset.add)openEditor(null,Number(b.dataset.add));
+
+      if(b.dataset.done){
+        const book=bookById(b.dataset.done);
+        if(book){
+          book.status="done";
+          if(!book.date)book.date=new Date().toLocaleDateString("sv-SE");
+          save();render();
+        }
+      }
+
+      if(b.dataset.readSelect){
+        const book=bookById(b.dataset.readSelect);
+        const i=Number(b.dataset.item);
+        if(book && book.challenges.includes(i)){
+          book.status="done";
+          if(!book.date)book.date=new Date().toLocaleDateString("sv-SE");
+          assignBookToSingleChallenge(book.id, i);
+          save();render();
+        }
+      }
+
+      if(b.dataset.select){
+        const book=bookById(b.dataset.select);
+        const i=Number(b.dataset.item);
+        if(book?.status==="done"&&book.challenges.includes(i)){
+          assignBookToSingleChallenge(book.id, i);
+          save();render();
+        }
+      }
+
+      if(b.dataset.clear){
+        delete state.selected[Number(b.dataset.clear)];
+        save();render();
+      }
+
+      if(b.dataset.delete){
+        if(!confirm("Poistetaanko kirja?"))return;
+        state.books=state.books.filter(x=>x.id!==b.dataset.delete);
+        for(const i of Object.keys(state.selected))
+          if(state.selected[i]===b.dataset.delete)
+            delete state.selected[i];
+        save();render();
+      }
+    });
+
+    $("challengeList").addEventListener("change",e=>{
+      if(e.target.dataset.note){
+        state.notes[e.target.dataset.note]=e.target.value;
+        save();
+      }
+    });
+
+    $("addBook").onclick=()=>openEditor();
+    $("cancel").onclick=()=>$("editor").close();
+    $("challengeSearch").oninput=renderChallenges;
+    $("bookSearch").oninput=renderBooks;
+    $("bookFilter").onchange=renderBooks;
+    $("bookSort").onchange=renderBooks;
+
+    $("backup").onclick=()=>{
+      state.lastBackup = new Date().toLocaleString("fi-FI");
       save();
       render();
-      toast("Varmuuskopio palautettu");
-    }
-  } catch(e) {
-    alert("Varmuuskopiotiedosto ei kelpaa.");
-  } finally {
-    e.target.value="";
-  }
-};
+      const blob=new Blob(
+        [JSON.stringify(state,null,2)],
+        {type:"application/json"}
+      );
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;
+      a.download="helmet-2027-varmuuskopio.json";
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    };
 
-render();
-</script>
+    function normalizeImportedBook(b) {
+      const statusMap = {
+        haluan_lukea: "want",
+        want: "want",
+        kesken: "reading",
+        reading: "reading",
+        luettu: "done",
+        valmis: "done",
+        done: "done"
+      };
+      const formatMap = {
+        aanikirja: "audiobook",
+        audiobook: "audiobook",
+        ekirja: "ebook",
+        ebook: "ebook",
+        fyysinen: "physical",
+        physical: "physical"
+      };
+      const challenges = Array.isArray(b.challenges)
+        ? b.challenges
+        : Array.isArray(b.challengeIds)
+          ? b.challengeIds
+          : [];
+
+      return {
+        id: b.id || ("b_" + Date.now() + "_" + Math.random().toString(36).slice(2)),
+        isbn: b.isbn || "",
+        title: b.title || "",
+        author: b.author || "",
+        format: formatMap[b.format] || "physical",
+        status: statusMap[b.status] || "want",
+        date: b.date || b.finishDate || "",
+        notes: b.notes || "",
+        challenges: challenges.map(Number).filter(n => n >= 1 && n <= 50)
+      };
+    }
+
+    function normalizeImportedNotes(parsed) {
+      const notes = { ...(parsed.notes || {}) };
+      if (parsed.challengesState && typeof parsed.challengesState === "object") {
+        for (const [key, val] of Object.entries(parsed.challengesState)) {
+          if (val && typeof val.notes === "string" && val.notes.trim()) {
+            notes[key] = val.notes;
+          }
+        }
+      }
+      return notes;
+    }
+
+    function normalizeImportedSelected(parsed, books) {
+      const selected = { ...(parsed.selected || {}) };
+      const validBookIds = new Set(books.map(b => b.id));
+
+      if (parsed.challengesState && typeof parsed.challengesState === "object") {
+        for (const [key, val] of Object.entries(parsed.challengesState)) {
+          const bookId = val?.selectedBookId;
+          if (bookId && validBookIds.has(bookId)) {
+            selected[key] = bookId;
+          }
+        }
+      }
+
+      for (const key of Object.keys(selected)) {
+        if (!validBookIds.has(selected[key])) {
+          delete selected[key];
+        }
+      }
+      return selected;
+    }
+
+    $("restoreBtn").onclick=()=>$("restoreFile").click();
+
+    $("restoreFile").onchange=e=>{
+      const file=e.target.files?.[0];
+      if(!file)return;
+      const reader=new FileReader();
+      reader.onload=()=>{
+        try{
+          const parsed=JSON.parse(String(reader.result));
+          if(!parsed||!Array.isArray(parsed.books))throw Error("Virheellinen tiedosto");
+          const books=parsed.books.map(normalizeImportedBook);
+          state={
+            books,
+            notes:normalizeImportedNotes(parsed),
+            selected:normalizeImportedSelected(parsed,books),
+            lastBackup:typeof parsed.lastBackup === "string" ? parsed.lastBackup : state.lastBackup
+          };
+          save();
+          render();
+          alert("Varmuuskopio palautettu.");
+        }catch(err){
+          alert("Varmuuskopiotiedosto ei kelpaa.");
+        }
+        e.target.value="";
+      };
+      reader.readAsText(file);
+    };
+
+    render();
+    if (!storageOK) {
+      showWarning("Selaimen tallennustilaan ei saatu yhteyttä.");
+    }
+  </script>
 </body>
 </html>
