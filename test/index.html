@@ -890,30 +890,43 @@ $("isbnSearch").onclick = async () => {
   }
 
   // Lukee kirjailijatiedot eri tietorakenteista.
-  function extractAuthors(record) {
-    const names = [];
+ function extractAuthors(record) {
+  const authors = record.nonPresenterAuthors || [];
 
-    function add(value) {
-      if (!value) return;
+  // Ensisijaisesti varsinainen kirjailija.
+  const writer = authors.find(a => {
+    const roles = JSON.stringify(a.role || a.roles || [])
+      .toLowerCase();
 
-      if (typeof value === "string") {
-        const name = cleanAuthor(value);
-        if (name && !names.includes(name)) {
-          names.push(name);
-        }
-        return;
-      }
+    return roles.includes("kirjoittaja") ||
+           roles.includes("author");
+  });
 
-      if (Array.isArray(value)) {
-        value.forEach(add);
-        return;
-      }
+  if (writer?.name) {
+    return writer.name.trim();
+  }
 
-      if (typeof value === "object") {
-        if (value.name) {
-          add(value.name);
-          return;
-        }
+  // Jos roolitietoa ei ole, käytetään ensimmäistä
+  // henkilötekijää, ei kaikkia tekijöitä.
+  const first = authors.find(a =>
+    a.name && !a.name.includes("(yhtiö")
+  );
+
+  if (first) {
+    return first.name.trim();
+  }
+
+  // Varavaihtoehto.
+  const primary = record.authors?.primary;
+
+  if (primary && typeof primary === "object") {
+    const names = Object.keys(primary);
+    if (names.length) return names[0].trim();
+  }
+
+  return "";
+}
+
 
         // Finna voi palauttaa tekijän nimen
         // primary-objektin avaimena.
