@@ -1246,7 +1246,252 @@ render();
     btn.disabled = false;
   };
 })();
+(function () {
+  // Roolit, joista tiedetään, ettei kyse ole kirjailijasta.
+  const NOT_AUTHOR = [
+    "suom", "kään", "trl", "tran", "kuvit", "ill", "kuvaaj", "pht",
+    "toim", "edt", "ed.", "lukij", "nrt", "narr", "read", "esip",
+    "jälkis", "alkus", "esipuhe", "johd", "säv", "sov", "arr"
+  ];
+  const AUTHOR_ROLES = ["kirjoittaja", "kirjailija", "author", "aut", "kirj."];
 
+  function rolesOf(x) {
+    const r = x && (x.role || x.roles);
+    if (Array.isArray(r)) return r.map(v => String(v).toLowerCase().trim());
+    if (r) return [String(r).toLowerCase().trim()];
+    return [];
+  }
+  function hasAuthorRole(roles) {
+    return roles.some(r => AUTHOR_ROLES.some(a => r === a || r.startsWith(a)));
+  }
+  function hasOtherRole(roles) {
+    return roles.length > 0 &&
+      roles.every(r => NOT_AUTHOR.some(n => r.includes(n)));
+  }
+  function isCompany(name) {
+    return /\(\s*(yhtiö|yhteisö|company|corporate)/i.test(name);
+  }
+  function entries(group) {
+    const out = [];
+    if (!group) return out;
+    if (Array.isArray(group)) {
+      for (const g of group) {
+        if (typeof g === "string") out.push({ name: g, roles: [] });
+        else if (g && g.name) out.push({ name: g.name, roles: rolesOf(g) });
+      }
+    } else if (typeof group === "object") {
+      for (const key of Object.keys(group)) {
+        out.push({ name: key, roles: rolesOf(group[key]) });
+      }
+    }
+    return out;
+  }
+  function cleanName(name) {
+    return String(name || "")
+      .replace(/,?\s*\d{4}\s*-\s*\d{0,4}\.?\s*$/, "")
+      .replace(/[,\s]+$/, "")
+      .trim();
+  }
+  function cleanTitle(title) {
+    return String(title || "").split(" / ")[0]
+      .replace(/\s*[\/:;,]\s*$/, "")
+      .trim();
+  }
+  function uniqueNames(list) {
+    const names = [];
+    for (const e of list) {
+      const n = cleanName(e.name);
+      if (n && !names.includes(n)) names.push(n);
+    }
+    return names.join("; ");
+  }
+  function pickAuthor(record) {
+    const a = record.authors || {};
+    const groups = [
+      entries(a.primary),
+      entries(record.nonPresenterAuthors),
+      entries(a.secondary)
+    ];
+    for (const group of groups) {
+      const people = group.filter(e => !isCompany(e.name));
+      if (!people.length) continue;
+      const writers = people.filter(e => hasAuthorRole(e.roles));
+      if (writers.length) return uniqueNames(writers);
+      const others = people.filter(e => !hasOtherRole(e.roles));
+      if (others.length) return uniqueNames(others.slice(0, 1));
+    }
+    return "";
+  }
+
+  function digits(s) {
+    return String(s || "").replace(/[^0-9X]/gi, "").toUpperCase();
+  }
+  function pickIsbn(record) {
+    const all = [record.cleanIsbn]
+      .concat(Array.isArray(record.isbns) ? record.isbns : [])
+      .map(digits)
+      .filter(Boolean);
+    return all.find(n => n.length === 13 && validIsbn(n)) ||
+           all.find(n => validIsbn(n)) || "";
+  }
+  function formatLabel(record) {
+    const f = Array.isArray(record.formats) ? record.formats : [];
+    const last = f[f.length - 1];
+    return last && last.translated ? String(last.translated) : "";
+  }
+  // Jättää pois lehtiartikkelit ja kirjan osat (esim. arvostelut).
+  function isSection(record) {
+    const f = Array.isArray(record.formats) ? record.formats : [];
+    return f.some(x => /section/i.test(String((x && x.value) || "")));
+  }
+
+  function parseResults(records) {
+    const seen = new Map();
+    for (const r of records || []) {
+      if (!r || !r.title || isSection(r)) continue;
+      const item = {
+        title: cleanTitle(r.title),
+        author: pickAuthor(r),
+        isbn: pickIsbn(r),
+        year: r.year ? String(r.year) : "",
+        format: formatLabel(r)
+      };
+      if (!item.title) continue;
+      const key = (item.title + "|" + item.author + "|" + item.format).toLowerCase();
+      const prev = seen.get(key);
+      if (!prev || (!prev.isbn && item.isbn)) seen.set(key, item);
+    }
+    const list = Array.from(seen.values());
+    list.sort((a, b) => (b.isbn ? 1 : 0) - (a.isbn ? 1 : 0));
+    return list.slice(0, 12);
+  }
+
+  // ----- Käyttöliittymä -----
+  const heading = $("editorTitle");
+  if (!heading) return;
+
+  const wrap = document.createElement("div");
+
+  const label = document.createElement("label");
+  label.className = "field";
+  label.setAttribute("for", "nameSearchInput");
+  label.textContent = "Hae nimellä tai kirjailijalla";
+
+  const row = document.createElement("div");
+  row.className = "row";
+
+  const input = document.createElement("input");
+  input.id = "nameSearchInput";
+  input.type = "search";
+  input.placeholder = "Esim. Stridsberg Panic Beach";
+  input.style.flex = "1";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Hae";
+
+  const status = document.createElement("div");
+  status.className = "muted";
+  status.setAttribute("role", "status");
+
+  const list = document.createElement("div");
+  list.style.maxHeight = "260px";
+  list.style.overflow = "auto";
+
+  row.appendChild(input);
+  row.appendChild(button);
+  wrap.appendChild(label);
+  wrap.appendChild(row);
+  wrap.appendChild(status);
+  wrap.appendChild(list);
+  heading.insertAdjacentElement("afterend", wrap);
+
+  function pick(item) {
+    $("title").value = item.title;
+    if (item.author) $("author").value = item.author;
+    if (item.isbn) $("isbn").value = item.isbn;
+    $("isbnMessage").textContent = "";
+    status.textContent = item.author
+      ? "Valittu: " + item.title + ". Tarkista tiedot."
+      : "Valittu: " + item.title + ". Kirjailijaa ei löytynyt, täydennä käsin.";
+    list.textContent = "";
+  }
+
+  function showResults(items) {
+    list.textContent = "";
+    if (!items.length) {
+      status.textContent = "Ei osumia. Kokeile pelkkää nimeä tai lisää kirja käsin.";
+      return;
+    }
+    status.textContent = items.length + " osumaa. Valitse oikea kirja.";
+    for (const item of items) {
+      const entry = document.createElement("div");
+      entry.className = "entry";
+
+      const info = document.createElement("div");
+      info.className = "info";
+      const strong = document.createElement("strong");
+      strong.textContent = item.title;
+      const small = document.createElement("small");
+      small.textContent = [item.author || "Tekijä tuntematon", item.year, item.format]
+        .filter(Boolean).join(" · ");
+      info.appendChild(strong);
+      info.appendChild(small);
+
+      const choose = document.createElement("button");
+      choose.type = "button";
+      choose.className = "small primary";
+      choose.textContent = "Valitse";
+      choose.addEventListener("click", () => pick(item));
+
+      entry.appendChild(info);
+      entry.appendChild(choose);
+      list.appendChild(entry);
+    }
+  }
+
+  async function search() {
+    const q = input.value.trim();
+    if (q.length < 3) {
+      status.textContent = "Kirjoita vähintään kolme merkkiä.";
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "Haetaan...";
+    list.textContent = "";
+    try {
+      const p = new URLSearchParams({ lookfor: q, type: "AllFields", limit: "40" });
+      for (const f of ["title", "authors", "nonPresenterAuthors", "cleanIsbn", "isbns", "year", "formats"]) {
+        p.append("field[]", f);
+      }
+      const data = await getJson("https://api.finna.fi/v1/search?" + p.toString());
+      showResults(parseResults(data.records));
+    } catch (e) {
+      status.textContent = "Haku ei onnistunut. Tarkista verkkoyhteys tai lisää kirja käsin.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  button.addEventListener("click", search);
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      search();
+    }
+  });
+
+  const dlg = $("editor");
+  if (dlg) {
+    dlg.addEventListener("close", () => {
+      list.textContent = "";
+      status.textContent = "";
+      input.value = "";
+    });
+  }
+})();
+
+  
 </script>
 </body>
 </html>
