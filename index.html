@@ -953,6 +953,22 @@ $("restoreFile").onchange=async e=>{
 };
 
 render();
+  document.querySelectorAll("nav button[data-tab]").forEach(button => {
+  button.addEventListener("click", () => {
+    const selectedTab = button.dataset.tab;
+
+    ["home", "challenges", "books"].forEach(tab => {
+      document.getElementById(tab).classList.toggle(
+        "hidden",
+        tab !== selectedTab
+      );
+    });
+
+    document.querySelectorAll("nav button[data-tab]").forEach(b => {
+      b.classList.toggle("active", b === button);
+    });
+  });
+});
 </script>
 </body>
 </html>
