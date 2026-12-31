@@ -231,6 +231,21 @@ label.field {
 .pill {flex:none;align-self:flex-start}
 .pill-reading {background:#fff0ce;color:#694500}
 .pill-done {background:var(--green);color:#fff}
+.book-challenges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.challenge-tag {
+  background: var(--soft);
+  color: var(--green);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
 
 </style>
 </head>
@@ -660,6 +675,7 @@ function renderBooks() {
         </div>
         <span class="pill pill-${b.status}">${statusText(b.status)}</span>
       </div>
+      <div class="muted">${esc(b.author)}</div>
       <div class="toolbar">
         ${b.status!=="done"
           ? `<button class="small primary" data-done="${esc(b.id)}">
