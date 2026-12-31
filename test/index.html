@@ -675,7 +675,14 @@ function renderBooks() {
         </div>
         <span class="pill pill-${b.status}">${statusText(b.status)}</span>
       </div>
-      <div class="muted">${esc(b.author)}</div>
+    <div class="book-challenges">
+  ${(b.challenges || [])
+    .slice()
+    .sort((a, b) => a - b)
+    .map(n => `<span class="challenge-tag">${n}</span>`)
+    .join("")}
+</div>
+
       <div class="toolbar">
         ${b.status!=="done"
           ? `<button class="small primary" data-done="${esc(b.id)}">
