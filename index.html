@@ -231,6 +231,26 @@ label.field {
 .pill {flex:none;align-self:flex-start}
 .pill-reading {background:#fff0ce;color:#694500}
 .pill-done {background:var(--green);color:#fff}
+.book-challenges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.challenge-tag {
+  background: var(--soft);
+  color: var(--green);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.challenge-tag-selected {
+  background: var(--green);
+  color: white;
+  border: 1px solid var(--green);
+}
 
 </style>
 </head>
@@ -241,7 +261,6 @@ label.field {
 </header>
 
 <main>
-
 <div id="warning" class="warning hidden"></div>
 
 <section id="home">
@@ -658,6 +677,14 @@ function renderBooks() {
         </div>
         <span class="pill pill-${b.status}">${statusText(b.status)}</span>
       </div>
+    <div class="book-challenges">
+  ${(b.challenges || [])
+    .slice()
+    .sort((a, b) => a - b)
+ .map(n => `<span class="challenge-tag ${b.status === "done" && state.selected[n] === b.id ? "challenge-tag-selected" : ""}">${n}</span>`)
+    .join("")}
+</div>
+
       <div class="toolbar">
         ${b.status!=="done"
           ? `<button class="small primary" data-done="${esc(b.id)}">
