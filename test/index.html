@@ -246,6 +246,11 @@ label.field {
   font-size: 0.78rem;
   font-weight: 600;
 }
+.challenge-tag-selected {
+  background: var(--green);
+  color: white;
+  border: 1px solid var(--green);
+}
 
 </style>
 </head>
@@ -679,7 +684,7 @@ function renderBooks() {
   ${(b.challenges || [])
     .slice()
     .sort((a, b) => a - b)
-    .map(n => `<span class="challenge-tag">${n}</span>`)
+ .map(n => `<span class="challenge-tag ${b.status === "done" && state.selected[n] === b.id ? "challenge-tag-selected" : ""}">${n}</span>`)
     .join("")}
 </div>
 
