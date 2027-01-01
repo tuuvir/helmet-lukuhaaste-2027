@@ -251,6 +251,14 @@ label.field {
   color: white;
   border: 1px solid var(--green);
 }
+.book-reservation {
+  display: block;
+  margin-top: 5px;
+  color: #8a5a18;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 
 </style>
 </head>
@@ -572,14 +580,48 @@ function renderChallenges() {
       return "";
     if(challengeFilter==="done"&&!chosen)
       return "";
+const rows = (list, isRead) => list.map(b => {
+  const reservedAt = Object.keys(state.selected).find(
+    key => state.selected[key] === b.id && Number(key) !== i
+  );
 
+  const reservation = reservedAt
+    ? `<small class="book-reservation">
+         🔒 Valittu haastekohtaan ${reservedAt}
+       </small>`
+    : "";
+
+  const buttonText = isRead
+    ? (reservedAt ? "Vaihda valintaa" : "Valitse")
+    : "Luettu";
+
+  return `
+    <div class="entry">
+      <div class="info">
+        <button type="button" class="link-title"
+          data-edit="${esc(b.id)}">
+          ${esc(b.title)}
+        </button>
+        <small>${esc(b.author)}</small>
+        ${reservation}
+      </div>
+
+      <button type="button" class="small primary"
+        ${isRead
+          ? `data-select="${esc(b.id)}"`
+          : `data-read-select="${esc(b.id)}"`}
+        data-item="${i}">
+        ${buttonText}
+      </button>
+    </div>
+  `;
+}).join("") || '<p class="muted">Ei kirjoja</p>';
     const count=alternatives.length;
     const info=count
       ? `📚 ${count} ${count===1?"vaihtoehto":"vaihtoehtoa"}${read.length?" · "+read.length+" luettu":""}`
       : chosen?"Ei muita vaihtoehtoja":"Ei kirjaehdokkaita";
 
-    const rows=(list,isRead)=>list.map(b=>`
-      <div class="entry">
+          <div class="entry">
         <div class="info">
           <button class="link-title" data-edit="${esc(b.id)}">
             ${esc(b.title)}
@@ -809,7 +851,37 @@ document.addEventListener("click",e=>{
     }
   }
 
-  if(d.select) {
+  if (d.select) {
+  const book = bookById(d.select);
+  const i = Number(d.item);
+
+  if (
+    book &&
+    book.status === "done" &&
+    book.challenges.includes(i)
+  ) {
+    const previous = Object.keys(state.selected).find(
+      key =>
+        state.selected[key] === book.id &&
+        Number(key) !== i
+    );
+
+    if (previous) {
+      const confirmed = confirm(
+        "Kirja \"" + book.title + "\" on jo valittu " +
+        "haastekohtaan " + previous + ".\n\n" +
+        "Haluatko siirtää sen haastekohtaan " + i + "?\n\n" +
+        "Aiempi haastekohta muuttuu avoimeksi."
+      );
+
+      if (!confirmed) return;
+    }
+
+    assignBookToSingleChallenge(book.id, i);
+    save();
+    render();
+  }
+}
     const book=bookById(d.select);
     const i=Number(d.item);
     if(book?.status==="done"&&book.challenges.includes(i)) {
