@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Helmet 2027">
-<title>Helmet 2027</title>
+<title>Helmet-lukuhaaste 2027</title>
 <style>
 :root {
   --bg:#f7f4ee;
@@ -245,12 +245,23 @@ label.field {
   padding: 3px 8px;
   font-size: 0.78rem;
   font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
 }
+.challenge {scroll-margin-top: 70px}
 .challenge-tag-selected {
   background: var(--green);
   color: white;
   border: 1px solid var(--green);
 }
+.book-reservation {
+  display: block;
+  margin-top: 5px;
+  color: #8a5a18;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 
 </style>
 </head>
@@ -522,6 +533,30 @@ function openNumbers() {
   );
 }
 
+function goToChallenge(n) {
+  for (const t of ["home","challenges","books"])
+    $(t).classList.toggle("hidden",t!=="challenges");
+
+  document.querySelectorAll("nav button").forEach(x=>
+    x.classList.toggle("active",x.dataset.tab==="challenges")
+  );
+
+  $("challengeSearch").value="";
+  challengeFilter="all";
+  document.querySelectorAll("#filters button").forEach(x=>
+    x.classList.toggle("active",x.dataset.filter==="all")
+  );
+
+  renderChallenges();
+
+  const el=document.querySelector(
+    '#challengeList details.challenge[data-num="'+n+'"]'
+  );
+  if(!el)return;
+  el.open=true;
+  el.scrollIntoView({block:"start"});
+}
+
 function render() {
   const done = CHALLENGES.filter(
     (_,i)=>selectedBook(i+1)
@@ -569,30 +604,48 @@ function renderChallenges() {
       return "";
     if(challengeFilter==="done"&&!chosen)
       return "";
+const rows = (list, isRead) => list.map(b => {
+  const reservedAt = Object.keys(state.selected).find(
+    key => state.selected[key] === b.id && Number(key) !== i
+  );
 
+  const reservation = reservedAt
+    ? `<small class="book-reservation">
+         🔒 Valittu haastekohtaan ${reservedAt}
+       </small>`
+    : "";
+
+  const buttonText = isRead
+    ? (reservedAt ? "Vaihda valintaa" : "Valitse")
+    : "Luettu";
+
+  return `
+    <div class="entry">
+      <div class="info">
+        <button type="button" class="link-title"
+          data-edit="${esc(b.id)}">
+          ${esc(b.title)}
+        </button>
+        <small>${esc(b.author)}</small>
+        ${reservation}
+      </div>
+
+      <button type="button" class="small primary"
+        ${isRead
+          ? `data-select="${esc(b.id)}"`
+          : `data-read-select="${esc(b.id)}"`}
+        data-item="${i}">
+        ${buttonText}
+      </button>
+    </div>
+  `;
+}).join("") || '<p class="muted">Ei kirjoja</p>';
     const count=alternatives.length;
     const info=count
       ? `📚 ${count} ${count===1?"vaihtoehto":"vaihtoehtoa"}${read.length?" · "+read.length+" luettu":""}`
       : chosen?"Ei muita vaihtoehtoja":"Ei kirjaehdokkaita";
 
-    const rows=(list,isRead)=>list.map(b=>`
-      <div class="entry">
-        <div class="info">
-          <button class="link-title" data-edit="${esc(b.id)}">
-            ${esc(b.title)}
-          </button>
-          <small>${esc(b.author)}</small>
-        </div>
-        <button class="small primary"
-          ${isRead
-            ? `data-select="${esc(b.id)}"`
-            : `data-read-select="${esc(b.id)}"`}
-          data-item="${i}">
-          ${isRead?"Valitse":"Luettu"}
-        </button>
-      </div>
-    `).join("") || '<p class="muted">Ei kirjoja</p>';
-
+          
     return `
       <details class="challenge ${chosen?"done":""}"
         data-num="${i}" ${open.has(i)?"open":""}>
@@ -681,7 +734,7 @@ function renderBooks() {
   ${(b.challenges || [])
     .slice()
     .sort((a, b) => a - b)
- .map(n => `<span class="challenge-tag ${b.status === "done" && state.selected[n] === b.id ? "challenge-tag-selected" : ""}">${n}</span>`)
+ .map(n => `<button type="button" class="challenge-tag ${b.status === "done" && state.selected[n] === b.id ? "challenge-tag-selected" : ""}" data-goto="${n}" aria-label="Siirry haastekohtaan ${n}">${n}</button>`)
     .join("")}
 </div>
 
@@ -781,6 +834,7 @@ document.addEventListener("click",e=>{
 
   if(d.edit)openEditor(d.edit);
   if(d.add)openEditor(null,Number(d.add));
+  if(d.goto)goToChallenge(Number(d.goto));
 
   if(d.done) {
     const book=bookById(d.done);
@@ -806,15 +860,38 @@ document.addEventListener("click",e=>{
     }
   }
 
-  if(d.select) {
-    const book=bookById(d.select);
-    const i=Number(d.item);
-    if(book?.status==="done"&&book.challenges.includes(i)) {
-      assignBookToSingleChallenge(book.id,i);
-      save();
-      render();
+  if (d.select) {
+  const book = bookById(d.select);
+  const i = Number(d.item);
+
+  if (
+    book &&
+    book.status === "done" &&
+    book.challenges.includes(i)
+  ) {
+    const previous = Object.keys(state.selected).find(
+      key =>
+        state.selected[key] === book.id &&
+        Number(key) !== i
+    );
+
+    if (previous) {
+      const confirmed = confirm(
+        "Kirja \"" + book.title + "\" on jo valittu " +
+        "haastekohtaan " + previous + ".\n\n" +
+        "Haluatko siirtää sen haastekohtaan " + i + "?\n\n" +
+        "Aiempi haastekohta muuttuu avoimeksi."
+      );
+
+      if (!confirmed) return;
     }
+
+    assignBookToSingleChallenge(book.id, i);
+    save();
+    render();
   }
+}
+  
 
   if(d.clear) {
     delete state.selected[Number(d.clear)];
