@@ -248,51 +248,11 @@ label.field {
   border: 1px solid transparent;
   cursor: pointer;
 }
+.challenge {scroll-margin-top: 70px}
 .challenge-tag-selected {
   background: var(--green);
   color: white;
   border: 1px solid var(--green);
-}
-.challenge {scroll-margin-top: 70px}
-.badge {
-  display: inline-block;
-  background: var(--green);
-  color: #fff;
-  border-radius: 20px;
-  padding: 2px 8px;
-  font-size: .72rem;
-  font-weight: 600;
-  margin: 0 4px 0 0;
-}
-.badge-idea {background:#fff0ce;color:#694500}
-.hint-box {
-  background: #eef5f1;
-  border: 1px solid var(--green);
-  border-radius: 10px;
-  padding: 10px;
-  margin: 12px 0;
-}
-.hint-box h3 {margin: 0 0 6px; color: var(--green)}
-.hint-reason {
-  display: block;
-  color: var(--green);
-  font-size: .78rem;
-  font-weight: 600;
-  margin-top: 3px;
-}
-.book-hint {
-  margin-top: 8px;
-  font-size: .8rem;
-  font-weight: 600;
-  color: var(--green);
-}
-.goto-link {
-  background: none;
-  border: 0;
-  padding: 0 3px;
-  text-decoration: underline;
-  font-weight: 700;
-  color: var(--green);
 }
 .book-reservation {
   display: block;
@@ -576,92 +536,6 @@ function openNumbers() {
   );
 }
 
-function usedElsewhere(book,i) {
-  return Object.keys(state.selected).some(
-    k => Number(k)!==i && selectedBook(Number(k))?.id===book.id
-  );
-}
-
-function openChallengesOf(book) {
-  const list = Array.isArray(book.challenges) ? book.challenges : [];
-  return [...new Set(list)].filter(n => !selectedBook(n));
-}
-
-function hintsFor(i) {
-  if (selectedBook(i)) return [];
-
-  const available = state.books.filter(b =>
-    Array.isArray(b.challenges) &&
-    b.challenges.includes(i) &&
-    !usedElsewhere(b,i)
-  );
-
-  const out = [];
-  for (const b of available) {
-    const reasons = [];
-    if (available.length===1)
-      reasons.push({key:"sole",text:"Ainoa kirjavaihtoehto tähän kohtaan"});
-    const open = openChallengesOf(b);
-    if (open.length===1 && open[0]===i)
-      reasons.push({key:"only",text:"Sopii vain tähän avoimeen haastekohtaan"});
-    if (reasons.length) out.push({book:b,reasons});
-  }
-  return out;
-}
-
-function hintBadgesHtml(hints) {
-  const keys = new Set();
-  hints.forEach(h => h.reasons.forEach(r => keys.add(r.key)));
-  return (keys.has("sole") ? '<span class="badge">⭐ Ainoa vaihtoehto</span>' : "") +
-    (keys.has("only") ? '<span class="badge badge-idea">💡 Ehdotus</span>' : "");
-}
-
-function hintBoxHtml(hints,i) {
-  if (!hints.length) return "";
-  return `
-    <div class="hint-box">
-      <h3>💡 Ehdotus</h3>
-      ${hints.map(h => {
-        const isDone = h.book.status==="done";
-        return `
-          <div class="entry">
-            <div class="info">
-              <button type="button" class="link-title"
-                data-edit="${esc(h.book.id)}">
-                ${esc(h.book.title)}
-              </button>
-              <small>${esc(h.book.author)}</small>
-              ${h.reasons.map(r =>
-                `<span class="hint-reason">${esc(r.text)}</span>`
-              ).join("")}
-            </div>
-            <button type="button" class="small primary"
-              ${isDone
-                ? `data-select="${esc(h.book.id)}"`
-                : `data-read-select="${esc(h.book.id)}"`}
-              data-item="${i}">
-              ${isDone ? "Valitse tähän" : "Luettu ja valitse"}
-            </button>
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
-}
-
-function bookHintHtml(b) {
-  if (usedElsewhere(b,0)) return "";
-  const open = openChallengesOf(b);
-  if (open.length!==1) return "";
-  return `
-    <div class="book-hint">
-      💡 Sopii vain avoimeen haastekohtaan
-      <button type="button" class="goto-link"
-        data-goto="${open[0]}">${open[0]}</button>
-    </div>
-  `;
-}
-
 function goToChallenge(n) {
   for (const t of ["home","challenges","books"])
     $(t).classList.toggle("hidden",t!=="challenges");
@@ -769,7 +643,6 @@ const rows = (list, isRead) => list.map(b => {
     </div>
   `;
 }).join("") || '<p class="muted">Ei kirjoja</p>';
-    const hints=hintsFor(i);
     const count=alternatives.length;
     const info=count
       ? `📚 ${count} ${count===1?"vaihtoehto":"vaihtoehtoa"}${read.length?" · "+read.length+" luettu":""}`
@@ -783,15 +656,12 @@ const rows = (list, isRead) => list.map(b => {
           <span class="name">
             ${i}. ${esc(name)}
             <span class="summary-info">${info}</span>
-            <span class="summary-info">${hintBadgesHtml(hints)}</span>
           </span>
           <span class="status">
             ${chosen?"Suoritettu":"Avoin"}
           </span>
           <span class="arrow">⌄</span>
         </summary>
-
-        ${hintBoxHtml(hints,i)}
 
         <div class="section">
           <h3>⭐ Valittu luettu kirja</h3>
@@ -870,7 +740,6 @@ function renderBooks() {
  .map(n => `<button type="button" class="challenge-tag ${b.status === "done" && state.selected[n] === b.id ? "challenge-tag-selected" : ""}" data-goto="${n}" aria-label="Siirry haastekohtaan ${n}">${n}</button>`)
     .join("")}
 </div>
-      ${bookHintHtml(b)}
 
       <div class="toolbar">
         ${b.status!=="done"
