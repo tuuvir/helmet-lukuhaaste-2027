@@ -621,23 +621,7 @@ const rows = (list, isRead) => list.map(b => {
       ? `📚 ${count} ${count===1?"vaihtoehto":"vaihtoehtoa"}${read.length?" · "+read.length+" luettu":""}`
       : chosen?"Ei muita vaihtoehtoja":"Ei kirjaehdokkaita";
 
-          <div class="entry">
-        <div class="info">
-          <button class="link-title" data-edit="${esc(b.id)}">
-            ${esc(b.title)}
-          </button>
-          <small>${esc(b.author)}</small>
-        </div>
-        <button class="small primary"
-          ${isRead
-            ? `data-select="${esc(b.id)}"`
-            : `data-read-select="${esc(b.id)}"`}
-          data-item="${i}">
-          ${isRead?"Valitse":"Luettu"}
-        </button>
-      </div>
-    `).join("") || '<p class="muted">Ei kirjoja</p>';
-
+          
     return `
       <details class="challenge ${chosen?"done":""}"
         data-num="${i}" ${open.has(i)?"open":""}>
@@ -882,14 +866,7 @@ document.addEventListener("click",e=>{
     render();
   }
 }
-    const book=bookById(d.select);
-    const i=Number(d.item);
-    if(book?.status==="done"&&book.challenges.includes(i)) {
-      assignBookToSingleChallenge(book.id,i);
-      save();
-      render();
-    }
-  }
+  
 
   if(d.clear) {
     delete state.selected[Number(d.clear)];
